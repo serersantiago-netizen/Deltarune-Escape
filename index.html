@@ -1056,7 +1056,9 @@ function lmsGo(){if(!G||G.over)return;const C=LMSC[G.lmsId],s=G.s.find(a=>a.id==
   if(nm&&s.human&&G.role=='s'){const b=document.createElement('button');b.dataset.i=2;b.style.setProperty('--bi',"url('"+ic+"')");b.innerHTML=nm+'<small></small>';$('btns').appendChild(b);G.bind(b)}}
  G.t=C.t;G.lmsP=0;lmsMusic();toast(C.m);if(G.neth)NET.gbcast({t:'L',e:'g',id:G.lmsId})}
 function lmsMusic(){if(!AC||!G||G.over||!G.lms||LMSB)return;const k=G.lmsK;if(!MUS[k]){musicLoad(k);setTimeout(lmsMusic,300);return}
- const b=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;b.buffer=MUS[k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.3);b.connect(g);g.connect(MB());b.start(t,Math.max(0,Math.min(G.lmsLen-1,G.lmsLen-G.t)));LMSB={s:b,g}}
+ const b=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;b.buffer=MUS[k];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.3);b.connect(g);g.connect(MB());const off=Math.max(0,Math.min(G.lmsLen-1,G.lmsLen-G.t));b.start(t,off);LMSB={s:b,g,t0:t,off}}
+// Posicion real de la cancion (segundos): las letras la usan para no desfasarse en online (G.t lo pisa el host con retraso)
+function lmsPos(L){if(LMSB&&LMSB.t0!=null&&AC)return LMSB.off+(AC.currentTime-LMSB.t0);return L-G.t}
 function step(dt){if(G.lmsP)return;const k=G.k;if(!G.sgW)G.t-=dt;G.flash=Math.max(0,G.flash-dt);
  k.cd=k.cd.map(c=>Math.max(0,c-dt));k.stun=Math.max(0,k.stun-dt);k.vis=Math.max(0,k.vis-dt);k.hit=Math.max(0,k.hit-dt);
  let v=k.human?inp():k.remote?ngIn(k):aiK();if(k.stun>0)v={x:0,y:0};
@@ -1274,8 +1276,8 @@ let LYK='';
 function lyrBlock(L,u,cls,W,FR){const tot=W.reduce((x,y)=>x+y,0);let a=0,i=0;for(;i<L.length-1;i++){if(u<(a+W[i])/tot)break;a+=W[i]}
  const sl=W[i]/tot,f=Math.min(1,(u-a/tot)/(sl*FR[i])),w=L[i].split(' '),k=Math.max(1,Math.ceil(w.length*f));return `<div class="${cls}">${w.slice(0,k).join(' ')}</div>`}
 function lyrics(){const e=$('lyr');let h='';
- if(G.lms&&G.lmsId=='susie'&&!G.lmsP&&!G.over){const el=190-G.t;if(el>=78&&el<144){const p=Math.min(2,Math.floor((el-78)/22)),u=((el-78)-p*22)/22;h=lyrBlock(LY1,u,'p',[1,1,1,1,1,1,1],[.9,.9,.9,.9,.9,.9,.9]);if(p==2)h+=lyrBlock(LY2,u,'y',[1,1,1,1,1,1,1,1],[.9,.9,.9,.9,.9,.9,.9,.9])}}
- if(G.lms&&G.lmsId=='ralsei'&&!G.lmsP&&!G.over){const el=185-G.t;for(const r of LYR){if(el>=r[0]&&el<r[1]){const w=r[2].split(' '),f=Math.min(1,(el-r[0])/((r[1]-r[0])*.8)),k=Math.max(1,Math.ceil(w.length*f));h='<div class="'+r[3]+'">'+w.slice(0,k).join(' ')+'</div>';break}}}
+ if(G.lms&&G.lmsId=='susie'&&!G.lmsP&&!G.over){const el=lmsPos(190);if(el>=78&&el<144){const p=Math.min(2,Math.floor((el-78)/22)),u=((el-78)-p*22)/22;h=lyrBlock(LY1,u,'p',[1,1,1,1,1,1,1],[.9,.9,.9,.9,.9,.9,.9]);if(p==2)h+=lyrBlock(LY2,u,'y',[1,1,1,1,1,1,1,1],[.9,.9,.9,.9,.9,.9,.9,.9])}}
+ if(G.lms&&G.lmsId=='ralsei'&&!G.lmsP&&!G.over){const el=lmsPos(185);for(const r of LYR){if(el>=r[0]&&el<r[1]){const w=r[2].split(' '),f=Math.min(1,(el-r[0])/((r[1]-r[0])*.8)),k=Math.max(1,Math.ceil(w.length*f));h='<div class="'+r[3]+'">'+w.slice(0,k).join(' ')+'</div>';break}}}
  if(h!==LYK){LYK=h;e.innerHTML=h}}
 function hud(){tpDraw();lyrics();flkUpd();$('pts').classList.toggle('lm',!!G.lms);const m=Math.ceil(G.t);$('timer').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
  if(G.hb)G.s.forEach((s,i)=>{const h=G.hb[i];if(!h)return;h.u.style.width=Math.max(0,s.hp/s.mhp*100)+'%';const k=Math.ceil(s.hp);if(h.k!==k){h.k=k;h.n.innerHTML=hbNum(k,s.mhp)}
