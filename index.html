@@ -578,6 +578,7 @@ function lbOpen(r){const L=r=='s'?SC:KC,ids=Object.keys(L);
  $('lbcards').innerHTML=ids.map(id=>{const c=L[id];const inner=r=='s'&&LBL[id]?`<div class="hw"><div class="sz"><div class="hb" style="--c:${HBC[id]}"><img src="${LBL[id]}" alt=""><i class="bg"><u></u></i><svg viewBox="0 0 372 65">${hbNum(c.hp,c.hp)}</svg></div></div></div>`:`<b>${c.n}</b>`;
   return `<button class="lbk" data-id="${id}" style="--c:${c.col}">${inner}</button>`}).join('');
  $('lbinfo').textContent=r=='s'?'Elige tu superviviente':'Elige tu asesino';$('lbgo').disabled=true;
+ $('lbgo').style.display=(window.ONL&&!window.ONL.priv)?'none':'';
  [...$('lbcards').children].forEach(b=>b.onclick=()=>lbPick(b.dataset.id));
  $('lbgo').onclick=()=>{if(LB&&LB.sel){if(window.ONL&&window.onlineWait&&onlineWait()){toast('Esperando jugadores: mínimo '+NET.min()+' ('+(window.ONL&&window.ONL.priv?'servidor privado':'servidor público')+'), con 1 asesino y al menos 1 superviviente');return}if(window.ONL&&window.NET)NET.go();lbFinalize();start(LB.r,LB.sel)}};
  $('lbback').onclick=()=>{lbClose(1);if(window.ONL&&window.onlineBack){onlineBack();return}showRoles();$('menu').style.display=''};
@@ -604,7 +605,7 @@ function lbTimeout(){if(window.ONL&&window.NET)NET.go();if(!LB.sel){const L=LB.r
 const LBD=new Map();let LBT=null;
 function lbDark(im){let c=LBD.get(im);if(!c){c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(4,4,14,.93)';x.fillRect(0,0,c.width,c.height);LBD.set(im,c)}return c}
 function lbLoop(now){if(!LB)return;LB.raf=requestAnimationFrame(lbLoop);
- {const el=(now-LB.t0)/1000,rem=Math.max(0,30-el),tm=$('lbtime');for(const b of LB.bots)if(!b.done&&el>=b.at)lbBotPick(b);tm.textContent=(window.ONL&&window.onlineWait&&onlineWait())?'Esperando jugadores… '+NET.count()+'/'+NET.min()+' mín.':'Tiempo: '+Math.ceil(rem)+' s';tm.style.color=rem<=5&&Math.floor(now/300)%2?'#ff4040':'#ffe600';if(rem<=0&&!LB.ended){LB.ended=1;lbTimeout();return}}const cv=$('lbc'),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+ {const el=(now-LB.t0)/1000,rem=Math.max(0,30-el),tm=$('lbtime'),publicOnline=!!(window.ONL&&!window.ONL.priv);for(const b of LB.bots)if(!publicOnline&&!b.done&&el>=b.at)lbBotPick(b);if(publicOnline){tm.textContent=rem>0?'Selecciona tu personaje · '+Math.ceil(rem)+' s':'Preparando la partida…'}else{tm.textContent=(window.ONL&&window.onlineWait&&onlineWait())?'Esperando jugadores… '+NET.count()+'/'+NET.min()+' mín.':'Tiempo: '+Math.ceil(rem)+' s';if(rem<=0&&!LB.ended){LB.ended=1;lbTimeout();return}}tm.style.color=rem<=5&&Math.floor(now/300)%2?'#ff4040':'#ffe600'}const cv=$('lbc'),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
  const c=cv.getContext('2d'),W=w,H=h,dt=Math.min(.05,(now-LB.last)/1000);LB.last=now;c.imageSmoothingEnabled=false;c.fillStyle='#000';c.fillRect(0,0,W,H);
  if(LB.r=='k'){lbArt(c,W,H,now);return}
  const bg=LB.bg,bw_=bg&&bg.win.naturalWidth?bg.win.naturalWidth:21,bh_=bg&&bg.win.naturalHeight?bg.win.naturalHeight:61,fw_=bg&&bg.flr.naturalWidth?bg.flr.naturalWidth:21,k=Math.max(1,Math.round(H/(bh_+fw_))),wallH=bh_*k,tw=bw_*k,ft=fw_*k,sp=H*.22,scr=now/1000*sp,ox=-Math.floor(scr%tw),oxf=-Math.floor(scr%ft);
@@ -710,14 +711,14 @@ function showVictory2(esc,KW){const st=G.st,h=G.s[0],V=$('vic2'),dead=(h.st=='de
  const cnt=(el,to,t0)=>setTimeout(()=>{const T=performance.now(),f=n=>{const p=Math.min(1,(n-T)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1&&V.style.display=='flex')requestAnimationFrame(f)};requestAnimationFrame(f)},(t0+DROP)*1000);
  $('rvSc').textContent='0';$('rvEa').textContent='0';cnt($('rvSc'),score,tScore);cnt($('rvEa'),earns,tScore+.1);
  clearTimeout(showVictory2.h);showVictory2.h=setTimeout(()=>{try{sfx('title_sel');sfx(['S','A','B'].includes(rk)?'vic_applause':'vic_aww')}catch(e){}},(rd+DROP)*1000);
- $('rvBtn').onclick=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end');showRoles();$('menu').style.display='flex'};
- clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.classList.remove('go','drop','end');V.style.display='flex';void V.offsetWidth;V.classList.add('drop');showVictory2.e=setTimeout(()=>{if(V.style.display=='flex'){V.classList.add('end');try{sfx('title_sel')}catch(x){}}},(rd+DROP+1.6)*1000);const role=G.role,cid=G.role=='k'?G.k.id:G.s[0].id,stop=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end')};$('rvLob').onclick=()=>{stop();$('mt').textContent=MT0;$('md').textContent=MD0;showRoles();window.TM.style.display='none';window.tmReveal(window.TMD)};$('rvAg').onclick=()=>{stop();start(role,cid)};[.42,.76].forEach(f=>setTimeout(()=>{if(V.style.display=='flex'){try{sfx('hit')}catch(x){}}},f*DROP*1000));showVictory2.g=setTimeout(()=>{if(V.style.display=='flex'){V.classList.remove('drop');V.classList.add('go')}},DROP*1000)}
+ $('rvBtn').onclick=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end');showRoles();$('menu').style.display='flex';onServerMatchFinished()};
+ clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.classList.remove('go','drop','end');V.style.display='flex';void V.offsetWidth;V.classList.add('drop');showVictory2.e=setTimeout(()=>{if(V.style.display=='flex'){V.classList.add('end');try{sfx('title_sel')}catch(x){}}},(rd+DROP+1.6)*1000);const role=G.role,cid=G.role=='k'?G.k.id:G.s[0].id,stop=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end')};$('rvLob').onclick=()=>{stop();$('mt').textContent=MT0;$('md').textContent=MD0;showRoles();window.TM.style.display='none';window.tmReveal(window.TMD);onServerMatchFinished()};$('rvAg').onclick=()=>{stop();onServerMatchFinished(()=>startMatchNow(role,cid))};[.42,.76].forEach(f=>setTimeout(()=>{if(V.style.display=='flex'){try{sfx('hit')}catch(x){}}},f*DROP*1000));showVictory2.g=setTimeout(()=>{if(V.style.display=='flex'){V.classList.remove('drop');V.classList.add('go')}},DROP*1000)}
 function showVictory(esc){if(VICIMGS[G.s[0].id]){showVictory2(esc);return}const st=G.st,id=G.s[0].id,rk=vicRank(esc);
  $('vimg').src=id=='ralsei'?VICIMG[rk]:(SP[id]&&SP[id].f&&SP[id].f[0]?SP[id].f[0].src:'');
  $('vs1').textContent=st.stuns;$('vs2').textContent=st.rev;$('vs3').textContent=vicT(st.dng)+' de '+vicT(st.t);
  $('vs4').textContent=G.frozenWin?'¡Victoria! Congelaron al asesino':(G.s[0].st=='dead'?'Moriste · Escaparon ':'¡Victoria! Escaparon ')+esc+'/'+G.s.length;
  const r=$('vr');r.textContent=rk;r.style.color=VICCOL[rk];r.style.textShadow='0 0 .15em '+VICCOL[rk];r.style.animation='none';void r.offsetWidth;r.style.animation='';
- $('vbtn').onclick=()=>{$('vic').style.display='none';showRoles();$('menu').style.display='flex'};
+ $('vbtn').onclick=()=>{$('vic').style.display='none';showRoles();$('menu').style.display='flex';onServerMatchFinished()};
  $('vic').style.display='flex'}
 
 let G=null,joy={id:null,x:0,y:0},keys={};
@@ -853,7 +854,7 @@ function onlineTeam(role,cid){const OG=window.ONLG||[],used=new Set(role=='s'?[c
 function onlineKiller(role,cid){const OG=window.ONLG||[],km=OG.find(m=>m.role=='k');window.ONLK=role=='k'?NET.me:(km?km.me:null);if(role=='k')return cid;return km&&KC[km.pick]?km.pick:Object.keys(KC)[Math.random()*Object.keys(KC).length|0]}
 function spExtra(a){if(a.length>=4)return a;const ok=(x,y)=>!sol(x,y)&&!sol(x+1,y)&&!sol(x,y+1)&&!sol(x-1,y)&&!sol(x,y-1),taken=a.map(p=>Math.floor(p[0]/T)+','+Math.floor(p[1]/T));
  for(let r=1;r<=5;r++)for(const b of a)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!=r)continue;const tx=Math.floor(b[0]/T)+dx,ty=Math.floor(b[1]/T)+dy;if(!taken.includes(tx+','+ty)&&ok(tx,ty))return[...a,[tx*T+T/2,ty*T+T/2]]}return a}
-function start(role,cid){if(window.onlineStart)onlineStart();
+function startMatchNow(role,cid){if(window.onlineStart)onlineStart();
  setMap(pickMap());
  const sp=spExtra(MAPD.spawns.map(p=>[p[0]*T+T/2,p[1]*T+T/2])),oth=Object.keys(SC).filter(x=>x!=cid).sort(()=>Math.random()-.5),tm=window.ONLR?onlineTeam(role,cid):role=='s'?[cid,...(window.LO&&window.LO.length==2?window.LO:[oth[0],oth[1]])]:(window.LT||oth.slice(0,3)),kid=window.ONLR?onlineKiller(role,cid):role=='k'?cid:(window.LK&&KC[window.LK]?window.LK:Object.keys(KC)[Math.random()*Object.keys(KC).length|0]),K=KC[kid];
  G={role,t:TT,over:0,traps:[],st:{t:0,stuns:0,rev:0,dng:0,downs:0,ks:0},bs:[],fb:[],fe:[],gf:[],hr:[],bm:[],ex:[],mk:[],bl:[],fx:[],wv:[],fl:[],ice:[],pt:[],hs:[],hst:[],flash:0,spec:0,
@@ -1160,7 +1161,7 @@ function end(){G.over=1;if(G.neth)ngFinal();musicStop();finalStop();const esc=G.
  $('md').textContent=G.frozenWin?'Noelle congeló al asesino con SnowGrave.':G.role=='k'?`Escaparon ${esc}/${G.s.length} supervivientes.`:(win?'¡Escapaste por el portal!':h.st=='dead'?'Moriste antes de poder escapar.':'No lograste escapar a tiempo.')+` (${esc}/${G.s.length} escaparon)`;
  if(!G.frozenWin&&esc<=1&&WINART[G.k.id]){showVictory2(esc,1);return}
  if(G.role!='k'){showVictory(esc);return}
- showRoles();$('menu').style.display='flex'}
+ showRoles();$('menu').style.display='flex';onServerMatchFinished()}
 function camT(){if(G.role=='k')return G.k;const s0=G.s[0];if(s0.st!='dead'&&s0.st!='esc')return s0;
  const l=[...G.s.filter(a=>a.st=='ok'||a.st=='down'),G.k];return l[G.spec%l.length]}
 $('spec').onclick=()=>{G.spec++};
@@ -1566,12 +1567,23 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
  const counts=a=>({k:a.filter(m=>m.role=='k').length,s:a.filter(m=>m.role=='s').length});
  const list=()=>room&&room.host?Object.values(members).map(m=>({me:m.me,role:m.role,pick:m.pick})):st.m;
  const readyF=()=>{if(!room)return false;const c=counts(list());return c.k>=1&&c.s>=1&&(c.k+c.s)>=min()};
+ const allPickedF=()=>{if(!room)return false;const a=list();if(!a.length||a.some(x=>!x.pick))return false;for(const role of ['s','k']){const picks=a.filter(x=>x.role==role).map(x=>x.pick);if(new Set(picks).size!==picks.length)return false}return true};
  const pickRole=()=>{const c=counts(Object.values(members)),mn=min();return c.k?'s':((c.s>=mn-1||Math.random()<1/(MAXP_-c.s))?'k':'s')};
  const send=(c,m)=>{try{c&&c.send(m)}catch(e){}};
  const roomInfo=()=>({id:room.id,name:room.name,map:room.map,priv:room.priv?1:0,n:Object.keys(members).length,rem:Math.max(0,SELT-(now()-t0)/1000)});
- function bcast(){if(!room||!room.host)return;if(!readyF())t0=now();const m=Object.values(members).map(x=>({me:x.me,role:x.role,pick:x.pick})),pk={t:'st',m,el:(now()-t0)/1000};
+ function fillMissingPicks(){
+  const used={s:new Set(),k:new Set()};
+  // Resuelve selecciones simultáneas duplicadas antes de asignar personajes al azar.
+  for(const x of Object.values(members))if(x.pick){if(used[x.role].has(x.pick))x.pick=null;else used[x.role].add(x.pick)}
+  for(const x of Object.values(members))if(!x.pick){const pool=Object.keys(x.role=='s'?SC:KC).filter(id=>!used[x.role].has(id));const choices=pool.length?pool:Object.keys(x.role=='s'?SC:KC);if(choices.length){x.pick=choices[Math.random()*choices.length|0];used[x.role].add(x.pick)}}
+ }
+ function bcast(){if(!room||!room.host)return;
+  const elapsed=(now()-t0)/1000;
+  // En salas públicas el host inicia cuando todos eligieron o al cumplirse los 30 s.
+  if(!room.priv&&((readyF()&&allPickedF())||elapsed>=SELT)){if(elapsed>=SELT)fillMissingPicks();doGo();return}
+  const m=Object.values(members).map(x=>({me:x.me,role:x.role,pick:x.pick})),pk={t:'st',m,el:elapsed};
   for(const k in conns)send(conns[k].c,pk);st={m,el:pk.el,at:now()}}
- function doGo(){if(!room||!room.host||goDone)return;goDone=1;started=1;const team=Object.values(members).map(x=>({me:x.me,role:x.role,pick:x.pick}));for(const k in conns)send(conns[k].c,{t:'go',team});window.ONLSNAP=team.filter(x=>x.me!=me);window.ONLGO=1}
+ function doGo(){if(!room||!room.host||goDone)return;goDone=1;started=1;const team=Object.values(members).map(x=>({me:x.me,role:x.role,pick:x.pick}));for(const k in conns)send(conns[k].c,{t:'go',team});window.ONLTEAM=team;window.ONLSNAP=team.filter(x=>x.me!=me);window.ONLGO=1}
  function startHost(){const tryId=n=>{hostP=mk(PRE+'r-'+room.id);if(!hostP){fail='net';return}
    hostP.on('open',()=>{members[me]={me,role:pickRole(),pick:null};myRole=members[me].role;t0=now()});
    hostP.on('error',e=>{if(e.type=='unavailable-id'&&n<4){try{hostP.destroy()}catch(x){}room.id=code(4);tryId(n+1)}else fail='net'});
@@ -1580,11 +1592,11 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
      if(m.t=='info'){send(c,{t:'info',room:roomInfo()});return}
      if(m.t=='hi'){if(started||Object.keys(members).length>=MAXP_){send(c,{t:'full'});setTimeout(()=>{try{c.close()}catch(e){}},300);return}
       cm=m.me;members[cm]={me:cm,role:pickRole(),pick:null};conns[cm]={c};send(c,{t:'welcome',role:members[cm].role});bcast();return}
-     if(!cm)return;if(m.t=='me'){if(members[cm])members[cm].pick=m.pick}else if(m.t=='go')doGo();else if(m.t=='bye'){delete members[cm];delete conns[cm]}else if(window.NETGAME&&window.NETGAME.active)window.NETGAME.host(cm,m)});
+     if(!cm)return;if(m.t=='me'){if(members[cm]){const role=members[cm].role,pool=role=='s'?SC:KC,duplicate=Object.values(members).some(x=>x.me!=cm&&x.role==role&&x.pick===m.pick);members[cm].pick=(m.pick==null||Object.prototype.hasOwnProperty.call(pool,String(m.pick)))&&!duplicate?m.pick:members[cm].pick}}else if(m.t=='go'){/* El inicio de salas públicas lo decide exclusivamente el host. */if(room.priv)doGo()}else if(m.t=='bye'){delete members[cm];delete conns[cm]}else if(window.NETGAME&&window.NETGAME.active)window.NETGAME.host(cm,m)});
     c.on('close',()=>{if(cm){if(window.NETGAME&&window.NETGAME.active)window.NETGAME.drop(cm);delete members[cm];delete conns[cm]}})})};tryId(0)}
  function startClient(){const c=cli();if(!c){fail='net';return}hc=c.connect(PRE+'r-'+room.id,{reliable:true});
   hc.on('open',()=>send(hc,{t:'hi',me}));
-  hc.on('data',m=>{if(!m)return;if(m.t=='welcome')myRole=m.role;else if(m.t=='full')fail='full';else if(m.t=='st')st={m:m.m,el:m.el,at:now()};else if(m.t=='go'){window.ONLSNAP=(m.team||[]).filter(x=>x.me!=me);window.ONLGO=1;started=1}else if(window.NETGAME&&window.NETGAME.active)window.NETGAME.client(m)});
+  hc.on('data',m=>{if(!m)return;if(m.t=='welcome')myRole=m.role;else if(m.t=='full')fail='full';else if(m.t=='st')st={m:m.m,el:m.el,at:now()};else if(m.t=='go'){window.ONLTEAM=m.team||[];window.ONLSNAP=window.ONLTEAM.filter(x=>x.me!=me);window.ONLGO=1;started=1}else if(window.NETGAME&&window.NETGAME.active)window.NETGAME.client(m)});
   hc.on('close',()=>{if(window.NETGAME&&window.NETGAME.active){window.NETGAME.lost();return}if(room&&!started&&!window.ONLGO&&myRole){fail='lost';try{toast('Se perdió la conexión con la sala')}catch(e){}}});
   c.on('error',e=>{if(e.type=='peer-unavailable'&&!myRole)fail='gone'})}
  function maint(){if(room&&room.host&&!room.priv&&hostP){const i=roomInfo();if(dirIs)dirTab[i.id]={...i,at:now()};else{const c=cli();if(c){const rc=maint.rc;if(rc&&rc.open)send(rc,{t:'reg',room:i});else if(!rc||now()-rc._t>9000){try{rc&&rc.close()}catch(e){}const nr=c.connect(PRE+'dir');nr._t=now();nr.on('error',()=>{});nr.on('open',()=>send(nr,{t:'reg',room:roomInfo()}));nr.on('close',()=>{if(maint.rc===nr)maint.rc=null});maint.rc=nr}}}}
@@ -1594,10 +1606,10 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
   create(o){const ks=Object.keys(MAPS);return{id:code(4),name:o.name,map:ks[Math.random()*ks.length|0],priv:!!o.priv,host:true,t0:now()}},
   probe(id,cb){const c=cli();if(!c){cb(null);return}let done=0;const fin=r=>{if(!done){done=1;try{pc.close()}catch(e){}cb(r)}},pc=c.connect(PRE+'r-'+id);
    pc.on('open',()=>send(pc,{t:'info'}));pc.on('data',m=>{if(m&&m.t=='info'&&m.room)fin(m.room.n<MAXP_&&m.room.rem>3?{...m.room,host:false}:null)});setTimeout(()=>fin(null),4500);c.once&&c.once('error',()=>fin(null))},
-  join(r){room={...r};myRole=null;fail='';members={};conns={};st={m:[],el:0,at:0};started=0;goDone=0;t0=now();NET.dirStart();if(r.host)startHost();else startClient();window.ONL=room;clearInterval(NET._b);NET._b=setInterval(bcast,500)},
+  join(r){room={...r};myRole=null;fail='';members={};conns={};st={m:[],el:0,at:0};started=0;goDone=0;NET._lp=undefined;t0=now();NET.dirStart();if(r.host)startHost();else startClient();window.ONL=room;clearInterval(NET._b);NET._b=setInterval(bcast,500)},
   role:()=>myRole,failed:()=>fail,
-  ready:readyF,tick(){if(!room)return 0;return room.host?t0:st.at-st.el*1000},
-  count:()=>list().length,min,
+  ready:readyF,allPicked:allPickedF,tick(){if(!room)return 0;return room.host?t0:st.at-st.el*1000},elapsed(){if(!room)return 0;return Math.max(0,(now()-(room.host?t0:st.at-st.el*1000))/1000)},
+  count:()=>list().length,min,me:()=>me,isHost:()=>!!(room&&room.host),isPublic:()=>!!(room&&!room.priv),
   go(){if(!room)return;if(room.host)doGo();else send(hc,{t:'go'})},
   pick(id){if(!room)return;if(room.host){if(members[me])members[me].pick=id}else if(NET._lp!==id){NET._lp=id;send(hc,{t:'me',pick:id})}},
   peers:()=>room?list().filter(m=>m.me!=me):[],
@@ -1630,8 +1642,15 @@ window.onlineBack=()=>{NET.leave();window.ONL=null;window.ONLID=null;sig='';srvV
 window.onlineStart=()=>{window.ONLR=window.ONL?1:0;window.ONLG=window.ONL?(window.ONLSNAP&&window.ONLSNAP.length?window.ONLSNAP:NET.peers().map(m=>({role:m.role,pick:m.pick,me:m.me}))).slice().sort((a,b)=>a.me<b.me?-1:1):null;window.ONLGO=0;window.ONLH=window.ONL?NET.host():0;window.ONLID=window.ONL?String(window.ONL.id):null;if(!window.ONL)return;window.ONL=null;NET.toGame();SV.style.display='none'};
 window.onlineWait=()=>!!window.ONL&&!NET.ready();
 setInterval(()=>{if(SV.style.display=='flex'&&SV.dataset.v=='pub'&&!window.ONL)srvView('pub')},1500);
+// Aplica la selección definitiva que comunica el host a todos los clientes.
+function lbStartOnlineTeam(team){if(!LB)return;team=Array.isArray(team)?team:[];const mine=team.find(x=>x.me===NET.me());if(!mine||!mine.pick)return;
+ LB.bots=[];LB.tk=[];LB.sel=null;lbPick(mine.pick);
+ const survivors=team.filter(x=>x.role=='s'&&x.pick),others=survivors.filter(x=>x.me!==NET.me());
+ if(LB.r=='s'){LB.sv=LB.sv.filter(x=>x.own);for(const x of others){if(!LB.sv.some(v=>v.id===x.pick))LB.sv.push({id:x.pick,x:-80,tx:.2+.6*(LB.sv.length/4),out:0,dark:1})}LB.tk=others.map(x=>x.pick);const killer=team.find(x=>x.role=='k'&&x.pick);if(killer){window.LK=killer.pick;LB.kl={id:killer.pick,x:-260,dark:1}}}
+ else{LB.sv=survivors.map((x,i)=>({id:x.pick,x:-80,tx:.2+.6*(i/Math.max(1,survivors.length)),out:0,dark:1}));LB.kl={id:mine.pick,x:-200,own:1}}
+ lbMarkTaken();lbFinalize();LB.ended=1;window.ONLGO=0;start(LB.r,mine.pick)}
 // sincroniza la sala: elecciones de los demas (sin bots), reloj compartido y espera de jugadores
-setInterval(()=>{if(!window.ONL||typeof LB=='undefined'||!LB)return;if(window.ONLGO&&!LB.ended){LB.ended=1;window.ONLGO=0;lbTimeout();return}NET.pick(LB.sel);{const pe=NET.peers();if(pe.length)window.ONLSNAP=pe.map(m=>({role:m.role,pick:m.pick,me:m.me}))}const t0=NET.tick();LB.t0=performance.now()-Math.min(29000,Math.max(0,Date.now()-t0));
+setInterval(()=>{if(!window.ONL||typeof LB=='undefined'||!LB)return;if(window.ONLGO&&!LB.ended){lbStartOnlineTeam(window.ONLTEAM||[]);return}NET.pick(LB.sel);{const pe=NET.peers();if(pe.length)window.ONLSNAP=pe.map(m=>({role:m.role,pick:m.pick,me:m.me}))}const t0=NET.tick();LB.t0=performance.now()-Math.min(30000,Math.max(0,Date.now()-t0));
  for(const m of NET.peers()){if(!m.pick)continue;
   if(m.role=='s'){if(LB.r=='s'){if(m.pick!=LB.sel&&!LB.tk.includes(m.pick)){LB.tk.push(m.pick);LB.sv.push({id:m.pick,x:-80,tx:.2+Math.random()*.4,out:0,dark:1});lbMarkTaken()}}
    else if(!LB.sv.some(v=>v.id==m.pick))LB.sv.push({id:m.pick,x:-80,tx:.55-.16*LB.sv.length,out:0,dark:1})}
@@ -1888,4 +1907,62 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
 })();
 
 </script>
+<!-- PANTALLA DE DESCANSO DEL SERVIDOR -->
+<div id="restScreen" role="dialog" aria-modal="true" aria-labelledby="restTitle">
+  <div class="rest-container">
+    <h1 id="restTitle">PANTALLA DE DESCANSO</h1>
+    <p class="rest-subtitle">El servidor está preparado</p>
+    <div class="rest-version">Versión del servidor: <span id="serverVersion">1.0.0</span></div>
+    <button id="afkButton" type="button">MODO AFK: DESACTIVADO</button>
+    <div class="rest-countdown"><span id="restCountdownLabel">La partida comenzará en</span><span id="restTimer">30</span></div>
+    <p id="afkMessage">Puedes activar el modo AFK si no deseas jugar.</p>
+  </div>
+</div>
+<style id="server-rest-style">
+#restScreen{position:fixed;inset:0;z-index:2147483647;display:none;justify-content:center;align-items:center;background:#080808;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:16px;box-sizing:border-box}
+.rest-container{box-sizing:border-box;width:min(90%,550px);padding:35px 20px;background:#151515;border:2px solid #444;border-radius:12px;box-shadow:0 0 35px #000}
+.rest-container h1{font-size:clamp(25px,5vw,38px);margin:0 0 12px;letter-spacing:3px}
+.rest-subtitle{color:#aaa;margin:0 0 30px}
+.rest-version{color:#888;font-size:14px;margin-bottom:25px}
+#afkButton{padding:13px 25px;background:#333;color:#fff;border:1px solid #777;border-radius:6px;cursor:pointer;font-weight:bold}
+#afkButton.active{background:#8b2525;border-color:#e44}
+.rest-countdown{margin-top:35px;font-size:18px;color:#ccc}
+#restTimer{display:block;margin-top:10px;font-size:55px;font-weight:bold;color:#fff}
+#afkMessage{margin:25px 0 0;color:#888;font-size:13px}
+</style>
+<script id="server-rest-script">
+(()=>{
+  'use strict';
+  const REST_SCREEN_DURATION=30,SERVER_VERSION='1.0.0';
+  const $=id=>document.getElementById(id);
+  const screen=$('restScreen'),timer=$('restTimer'),button=$('afkButton'),message=$('afkMessage'),label=$('restCountdownLabel');
+  let restTimerInterval=null,afkEnabled=false,restTimeRemaining=REST_SCREEN_DURATION;
+  let pendingStart=null,afterRestCallback=null,restPhase='before';
+  $('serverVersion').textContent=SERVER_VERSION;
+  function resetAFK(){afkEnabled=false;button.classList.remove('active');button.textContent='MODO AFK: DESACTIVADO';message.textContent='Puedes activar el modo AFK si no deseas jugar.'}
+  function hideRestScreen(){clearInterval(restTimerInterval);restTimerInterval=null;screen.style.display='none'}
+  function showRestScreen(phase='before',callback=null){
+    clearInterval(restTimerInterval);restPhase=phase;afterRestCallback=callback;restTimeRemaining=REST_SCREEN_DURATION;
+    label.textContent=phase==='after'?'La siguiente partida estará disponible en':'La partida comenzará en';
+    timer.textContent=restTimeRemaining;screen.style.display='flex';
+    restTimerInterval=setInterval(()=>{restTimeRemaining=Math.max(0,restTimeRemaining-1);timer.textContent=restTimeRemaining;
+      if(restTimeRemaining<=0){clearInterval(restTimerInterval);restTimerInterval=null;
+        if(restPhase==='before')startServerMatch();
+        else{hideRestScreen();const callback=afterRestCallback;afterRestCallback=null;if(typeof callback==='function')callback()}
+      }
+    },1000);
+  }
+  function toggleAFK(){afkEnabled=!afkEnabled;button.classList.toggle('active',afkEnabled);
+    button.textContent=afkEnabled?'MODO AFK: ACTIVADO':'MODO AFK: DESACTIVADO';
+    message.textContent=afkEnabled?'Estás en modo AFK. La partida comenzará igualmente.':'Puedes activar el modo AFK si no deseas jugar.'}
+  function startServerMatch(){hideRestScreen();window.dispatchEvent(new CustomEvent('server:match-start-requested',{detail:{afk:afkEnabled}}))}
+  function onServerMatchFinished(callback){resetAFK();showRestScreen('after',callback)}
+  button.addEventListener('click',toggleAFK);
+  window.addEventListener('server:match-start-requested',()=>{const match=pendingStart;pendingStart=null;if(match&&typeof window.startMatchNow==='function')window.startMatchNow(match.role,match.cid)});
+  window.start=function(role,cid){pendingStart={role,cid};showRestScreen('before')};
+  window.showRestScreen=showRestScreen;window.hideRestScreen=hideRestScreen;window.toggleAFK=toggleAFK;
+  window.startServerMatch=startServerMatch;window.onServerMatchFinished=onServerMatchFinished;
+})();
+</script>
+
 </body></html>
