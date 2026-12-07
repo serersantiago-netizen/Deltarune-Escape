@@ -1616,7 +1616,11 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
   host:()=>!!(room&&room.host),gbcast(m){for(const k in conns){const c=conns[k].c;if(c&&c.dataChannel&&c.dataChannel.bufferedAmount>120000)continue;send(c,m)}},gsend(m){send(hc,m)},toGame(){clearInterval(NET._b)},
   leave(){clearInterval(NET._b);if(hc){send(hc,{t:'bye'});try{hc.close()}catch(e){}}hc=null;if(hostP){try{hostP.destroy()}catch(e){}}hostP=null;room=null;members={};conns={};myRole=null;fail=''}}})();
 window.NET=NET;
-function openLobby(r,role){lbOpen(role);LB.bots=[];LB.t0=performance.now()-Math.min(26,Math.max(0,(Date.now()-NET.tick())/1000))*1000;if(r.priv)$('lbmap').textContent+=' · '+r.id;toast('Online · eres '+(role=='s'?'Superviviente':'Asesino')+' (al azar)')}
+function openLobby(r,role){
+ const enterSelection=()=>{lbOpen(role);LB.bots=[];LB.t0=performance.now()-Math.min(26,Math.max(0,(Date.now()-NET.tick())/1000))*1000;if(r.priv)$('lbmap').textContent+=' · '+r.id;toast('Online · eres '+(role=='s'?'Superviviente':'Asesino')+' (al azar)')};
+ // En Online, la pantalla de descanso siempre va antes de mostrar la selección.
+ if(window.showRestScreen)window.showRestScreen('selection',enterSelection);else enterSelection();
+}
 function enter(r){window.ONL=r;window.ONLGO=0;window.ONLSNAP=null;NET.join(r);sig='';g('tsbtns').innerHTML='<div class="srvmsg">Conectando a la sala…</div>';
  const t0=Date.now(),iv=setInterval(()=>{const role=NET.role(),fl=NET.failed();
   if(role){clearInterval(iv);openLobby(window.ONL||r,role)}
@@ -1909,26 +1913,59 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
 </script>
 <!-- PANTALLA DE DESCANSO DEL SERVIDOR -->
 <div id="restScreen" role="dialog" aria-modal="true" aria-labelledby="restTitle">
-  <div class="rest-container">
+  <div class="rest-container tb">
     <h1 id="restTitle">PANTALLA DE DESCANSO</h1>
     <p class="rest-subtitle">El servidor está preparado</p>
     <div class="rest-version">Versión del servidor: <span id="serverVersion">1.0.0</span></div>
-    <button id="afkButton" type="button">MODO AFK: DESACTIVADO</button>
-    <div class="rest-countdown"><span id="restCountdownLabel">La partida comenzará en</span><span id="restTimer">30</span></div>
+    <button id="afkButton" class="tb sm" type="button">MODO AFK: DESACTIVADO</button>
+    <div class="rest-countdown"><span id="restCountdownLabel">La selección comenzará en</span><span id="restTimer">30</span></div>
     <p id="afkMessage">Puedes activar el modo AFK si no deseas jugar.</p>
+    <button id="restLobbyButton" class="tb sm" type="button">Volver al Lobby</button>
   </div>
 </div>
 <style id="server-rest-style">
-#restScreen{position:fixed;inset:0;z-index:2147483647;display:none;justify-content:center;align-items:center;background:#080808;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:16px;box-sizing:border-box}
-.rest-container{box-sizing:border-box;width:min(90%,550px);padding:35px 20px;background:#151515;border:2px solid #444;border-radius:12px;box-shadow:0 0 35px #000}
-.rest-container h1{font-size:clamp(25px,5vw,38px);margin:0 0 12px;letter-spacing:3px}
-.rest-subtitle{color:#aaa;margin:0 0 30px}
-.rest-version{color:#888;font-size:14px;margin-bottom:25px}
-#afkButton{padding:13px 25px;background:#333;color:#fff;border:1px solid #777;border-radius:6px;cursor:pointer;font-weight:bold}
-#afkButton.active{background:#8b2525;border-color:#e44}
-.rest-countdown{margin-top:35px;font-size:18px;color:#ccc}
-#restTimer{display:block;margin-top:10px;font-size:55px;font-weight:bold;color:#fff}
-#afkMessage{margin:25px 0 0;color:#888;font-size:13px}
+/* La pantalla de descanso reutiliza el fondo animado y los marcos originales del inicio. */
+#restScreen{
+  position:fixed;inset:0;z-index:2147483647;display:none;
+  justify-content:center;align-items:center;overflow:auto;
+  background:#0b0a3a;color:#fff;font-family:PixFont,system-ui,sans-serif;
+  text-align:center;padding:18px;box-sizing:border-box;isolation:isolate;
+}
+#restScreen::before{
+  content:'';position:absolute;inset:-12%;z-index:-1;pointer-events:none;
+  background:var(--tbg) center/cover;
+  animation:tdrift 16s ease-in-out infinite alternate;
+}
+#restScreen::after{
+  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:rgba(5,4,22,.38);
+}
+.rest-container{
+  position:relative;z-index:1;box-sizing:border-box;
+  width:min(92%,590px);max-height:calc(100dvh - 36px);overflow:auto;
+  padding:clamp(25px,5vh,42px) clamp(18px,4vw,34px);
+  background:rgba(5,5,18,.84);box-shadow:0 18px 70px rgba(0,0,0,.72);
+}
+.rest-container h1{
+  font-size:clamp(23px,4.8vw,36px);margin:0 0 12px;
+  letter-spacing:clamp(1px,.3vw,3px);color:#fff;text-shadow:0 3px 0 #000;
+}
+.rest-subtitle{color:#ddd;margin:0 0 22px}
+.rest-version{color:#aaa;font-size:14px;margin-bottom:18px}
+/* Mantener intacto el border-image de .tb: es exactamente el marco del menú inicial. */
+#restScreen button.tb{
+  width:min(100%,390px);min-height:clamp(58px,10vh,78px);
+  margin:6px auto;font-family:PixFont,system-ui,sans-serif;
+  font-size:clamp(13px,2.2vw,18px);color:#fff;
+}
+#restScreen #afkButton.active{color:#ffb5b5;filter:brightness(1.12)}
+.rest-countdown{margin-top:20px;font-size:clamp(16px,2.6vw,20px);color:#eee}
+#restTimer{
+  display:block;margin-top:8px;font-size:clamp(48px,9vw,66px);
+  font-weight:bold;color:#ffe36b;text-shadow:0 0 14px rgba(255,220,90,.25);
+}
+#afkMessage{margin:14px 0 10px;color:#c2bdce;font-size:13px}
+#restLobbyButton{margin-top:10px}
 </style>
 <script id="server-rest-script">
 (()=>{
@@ -1937,31 +1974,43 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
   const $=id=>document.getElementById(id);
   const screen=$('restScreen'),timer=$('restTimer'),button=$('afkButton'),message=$('afkMessage'),label=$('restCountdownLabel');
   let restTimerInterval=null,afkEnabled=false,restTimeRemaining=REST_SCREEN_DURATION;
-  let pendingStart=null,afterRestCallback=null,restPhase='before';
+  let pendingStart=null,afterRestCallback=null,restPhase='selection';
   $('serverVersion').textContent=SERVER_VERSION;
   function resetAFK(){afkEnabled=false;button.classList.remove('active');button.textContent='MODO AFK: DESACTIVADO';message.textContent='Puedes activar el modo AFK si no deseas jugar.'}
   function hideRestScreen(){clearInterval(restTimerInterval);restTimerInterval=null;screen.style.display='none'}
-  function showRestScreen(phase='before',callback=null){
+  function showRestScreen(phase='selection',callback=null){
     clearInterval(restTimerInterval);restPhase=phase;afterRestCallback=callback;restTimeRemaining=REST_SCREEN_DURATION;
-    label.textContent=phase==='after'?'La siguiente partida estará disponible en':'La partida comenzará en';
+    label.textContent=phase==='after'?'La siguiente partida estará disponible en':phase==='selection'?'La selección de personajes comenzará en':'La partida comenzará en';
     timer.textContent=restTimeRemaining;screen.style.display='flex';
     restTimerInterval=setInterval(()=>{restTimeRemaining=Math.max(0,restTimeRemaining-1);timer.textContent=restTimeRemaining;
       if(restTimeRemaining<=0){clearInterval(restTimerInterval);restTimerInterval=null;
+        hideRestScreen();
+        const callback=afterRestCallback;afterRestCallback=null;
         if(restPhase==='before')startServerMatch();
-        else{hideRestScreen();const callback=afterRestCallback;afterRestCallback=null;if(typeof callback==='function')callback()}
+        else if(typeof callback==='function')callback();
       }
     },1000);
   }
+  function returnToLobby(){
+    hideRestScreen();afterRestCallback=null;pendingStart=null;resetAFK();
+    try{if(typeof lbClose==='function'&&typeof LB!=='undefined'&&LB)lbClose(1)}catch(e){}
+    try{if(window.ONL&&window.NET){window.NET.leave();window.ONL=null;window.ONLID=null}}catch(e){}
+    const serverScreen=$('tsrv');if(serverScreen)serverScreen.style.display='none';
+    if(typeof showRoles==='function')showRoles();
+    const mainMenu=$('menu');if(mainMenu)mainMenu.style.display='flex';
+  }
   function toggleAFK(){afkEnabled=!afkEnabled;button.classList.toggle('active',afkEnabled);
     button.textContent=afkEnabled?'MODO AFK: ACTIVADO':'MODO AFK: DESACTIVADO';
-    message.textContent=afkEnabled?'Estás en modo AFK. La partida comenzará igualmente.':'Puedes activar el modo AFK si no deseas jugar.'}
+    message.textContent=afkEnabled?(restPhase==='selection'?'Estás en modo AFK. La selección comenzará igualmente.':'Estás en modo AFK. La partida continuará igualmente.'):'Puedes activar el modo AFK si no deseas jugar.'}
   function startServerMatch(){hideRestScreen();window.dispatchEvent(new CustomEvent('server:match-start-requested',{detail:{afk:afkEnabled}}))}
   function onServerMatchFinished(callback){resetAFK();showRestScreen('after',callback)}
   button.addEventListener('click',toggleAFK);
+  $('restLobbyButton').addEventListener('click',returnToLobby);
   window.addEventListener('server:match-start-requested',()=>{const match=pendingStart;pendingStart=null;if(match&&typeof window.startMatchNow==='function')window.startMatchNow(match.role,match.cid)});
-  window.start=function(role,cid){pendingStart={role,cid};showRestScreen('before')};
+  // La selección ya terminó cuando se llama start(); no se muestra otra espera entre selección y partida.
+  window.start=function(role,cid){hideRestScreen();if(typeof window.startMatchNow==='function')window.startMatchNow(role,cid)};
   window.showRestScreen=showRestScreen;window.hideRestScreen=hideRestScreen;window.toggleAFK=toggleAFK;
-  window.startServerMatch=startServerMatch;window.onServerMatchFinished=onServerMatchFinished;
+  window.startServerMatch=startServerMatch;window.onServerMatchFinished=onServerMatchFinished;window.returnToLobby=returnToLobby;
 })();
 </script>
 
