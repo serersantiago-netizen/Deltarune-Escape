@@ -34,7 +34,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .hb .bg u{display:block;height:100%;width:100%;background:var(--c)}
 .hb svg{position:absolute;left:-3px;top:-3px;width:372px;height:65px;fill:#fff;shape-rendering:crispEdges}
 .hw em{display:block;font:10px PixFont,system-ui;font-style:normal;color:#e6b800}
-#fs{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:8px;border:1px solid #666;background:#1a1a20cc;color:#fff;font-size:20px;z-index:20}
 #msg{position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-weight:700;color:#ff6b5e;opacity:0;transition:opacity .3s;pointer-events:none}
 #btns{position:absolute;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,78px);gap:10px}
 #btns button{height:78px;border-radius:50%;border:2px solid #8a2a22;background:#2a1210cc;color:#fff;font:12px PixFont,system-ui;position:relative}
@@ -227,9 +226,23 @@ html.pc #bars,html.pc #btns,html.pc #timer,html.pc #tp,html.pc #msg,html.pc #pts
 <style>
 .kbsel{outline:4px solid #ffe600!important;outline-offset:3px;filter:brightness(1.18)}
 </style>
+<style>
+#fpsb{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));display:none;text-align:right;font:12px/1.35 PixFont,ui-monospace,monospace;color:#7CFC00;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;z-index:6;white-space:nowrap}
+html.pc #fpsb{zoom:var(--us)}
+</style>
+<style id="account-auth-style">#tacc{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#2a1450 0,#0a0618 70%);overflow-y:auto;padding:12px;box-sizing:border-box}
+#tacc .tacol{display:flex;flex-direction:column;gap:clamp(8px,1.8vh,14px);width:min(88vw,460px);margin:auto}
+#taTabs{display:flex;gap:10px}#taTabs .tb{flex:1;opacity:.55}#taTabs .tb.on{opacity:1}
+#taF{display:flex;flex-direction:column;gap:clamp(8px,1.8vh,12px)}
+.tai{box-sizing:border-box;width:100%;height:clamp(42px,8vh,52px);background:#000;color:#fff;border:3px solid #d280fe;padding:0 12px;font:clamp(14px,3vw,18px) PixFont,system-ui,sans-serif;outline:none;border-radius:0}
+.tai:focus{border-color:#ffe600}
+.taLink{background:none;border:0;color:#9ecbff;font:clamp(11px,2.4vw,14px) PixFont,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+#taHint{color:#fff;opacity:.7;font:clamp(10px,2.2vw,13px) PixFont,system-ui,sans-serif;text-align:center}
+#tuser{position:absolute;top:10px;right:12px;display:flex;gap:8px;align-items:center;color:#fff;font:clamp(11px,2.4vw,15px) PixFont,system-ui,sans-serif;z-index:3}
+#tuser button{background:#000;color:#fff;border:2px solid #d280fe;padding:4px 10px;font:inherit;cursor:pointer}</style>
 </head><body>
 <canvas id="c"></canvas><canvas id="tp" width="13" height="116"></canvas>
-<div id="timer"></div><div id="lyr"></div><div id="flk"></div><div id="pts"></div><button id="fs">⛶</button><div id="bars"></div><div id="msg"></div>
+<div id="timer"></div><div id="lyr"></div><div id="flk"></div><div id="pts"></div><div id="bars"></div><div id="msg"></div>
 <div id="btns"></div><div id="pchelp"></div><button id="spec">Espectear ▸</button>
 <div id="vic"><div id="vtop" class="lbp"><img id="vimg" alt=""></div><div id="vrow"><div id="vstats" class="lbp"><div><span>Stuns al asesino</span><b id="vs1"></b></div><div><span>Revividos</span><b id="vs2"></b></div><div><span>Tiempo en peligro</span><b id="vs3"></b></div><div id="vres"><span>Resultado final</span><b id="vs4"></b></div><button id="vbtn">Continuar</button></div><div id="vrank" class="lbp"><span id="vr"></span></div></div></div>
 <div id="vic2"><div id="rvL" class="vf"><img id="rvImg" alt=""><div id="rvCap"></div></div>
@@ -255,7 +268,22 @@ html.pc #bars,html.pc #btns,html.pc #timer,html.pc #tp,html.pc #msg,html.pc #pts
 <div style="display:flex;gap:10px"><button class="tb sm" id="tFs">Pant. completa</button><button class="tb sm" id="tBack">Volver</button></div></div></div>
 <div id="tmode" style="display:none"><img id="tlogo3" alt=""><div class="tcol"><div class="shead">Elige cómo jugar</div><div id="tmbtns"><button class="tb" id="tOff">Offline</button><button class="tb" id="tOn">Online</button><button class="tb sm" id="tMBack">Volver</button></div></div></div>
 <div id="tsrv" style="display:none" data-v="menu"><img id="tlogo4" alt=""><div class="tcol"><div class="shead" id="tsh">Online</div><div id="tsbtns"></div></div></div>
+<div id="tacc" style="display:flex"><div class="tacol"><div class="shead" id="taH">Cuenta</div>
+<div id="taNo" class="srvmsg" style="display:none">Las cuentas aún no están configuradas: pega tu Project URL y anon key de Supabase en AUTH_CFG (ver instrucciones).</div>
+<div id="taTabs"><button class="tb sm" id="taL" type="button">Iniciar sesión</button><button class="tb sm" id="taR" type="button">Crear cuenta</button></div>
+<form id="taF" novalidate>
+<input class="tai" id="taE" type="email" placeholder="Correo electrónico" autocomplete="email" autocapitalize="off" spellcheck="false">
+<input class="tai" id="taU" type="text" placeholder="Nombre de usuario" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" style="display:none">
+<input class="tai" id="taP" type="password" placeholder="Contraseña" autocomplete="current-password">
+<input class="tai" id="taP2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" style="display:none">
+<div class="srvmsg" id="taM"></div><div id="taHint"></div>
+<button class="tb sm" id="taGo" type="submit">Entrar</button>
+<button class="tb sm" id="taRs" type="button" style="display:none">Reenviar correo de verificación</button>
+<button class="taLink" id="taFg" type="button">¿Olvidaste tu contraseña?</button>
+</form>
+<button class="tb sm" id="taSkip" type="button" style="display:none">Continuar sin cuenta</button></div></div>
 <div id="tcur"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 // Transporte de PRUEBA (solo con ?fakenet=1): simula PeerJS entre pestañas del mismo navegador
@@ -444,20 +472,24 @@ function initDeco(){
   const gb=IM.gold,gz=1.5;GC=document.createElement('canvas');GC.width=gb.width;GC.height=gb.height;const g2=GC.getContext('2d');g2.drawImage(gb,0,0);g2.globalCompositeOperation='source-in';g2.fillStyle='#e8b923';g2.fillRect(0,0,GC.width,GC.height);
   for(const q of GOLD){const w=gb.width*gz,h=gb.height*gz;GLD.push({x:(q[0]*T-w/2)*2,y:(q[1]*T-h/2)*2,w:w*2,h:h*2})}
   MAPOK=1}
+let WCL=null;function wallClean(){if(WCL)return WCL;const w=IM.wall,c=document.createElement('canvas');c.width=w.width;c.height=w.height;const x=c.getContext('2d');x.drawImage(w,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data,N=NT,B=3;
+ for(const[r,cc]of[[0,0],[0,1],[0,2],[0,3],[0,4],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5]])for(let py=0;py<N;py++)for(let px=0;px<N;px++){if(px>=B&&px<N-B&&py>=B&&py<N-B)continue;const i=((r*N+py)*c.width+cc*N+px)*4;if(a[i+3]>0&&a[i]<30&&a[i+1]<30&&a[i+2]<30){a[i]=29;a[i+1]=34;a[i+2]=52}}
+ for(const cc of[0,1,2])for(let py=0;py<N;py++)for(let px=0;px<N;px++){const i=((N+py)*c.width+cc*N+px)*4;if(a[i+3]>0&&a[i]<30&&a[i+1]<30&&a[i+2]<30){a[i]=17;a[i+1]=20;a[i+2]=34}}
+ x.putImageData(d,0,0);return WCL=c}
 function buildChunk(ci,cj){
   const S=5,PX=T*2,c=document.createElement('canvas');c.width=c.height=CPX;const m=c.getContext('2d');m.imageSmoothingEnabled=false;
   const ox=ci*CHT*PX,oy=cj*CHT*PX;m.translate(-ox,-oy);
   const tile=(im,sx,sy,sw,sh,dx,dy,dw,dh)=>m.drawImage(im,sx,sy,sw,sh,dx,dy,dw||PX,dh||PX);
   const FL=(r,cc,dx,dy,x0=0,y0=0,w=NT,h=NT)=>tile(IM.floor,cc*NT+x0,r*NT+y0,w,h,dx+x0*S,dy+y0*S,w*S,h*S);
-  const WL=(r,cc,dx,dy)=>tile(IM.wall,cc*NT,r*NT,NT,NT,dx,dy);
+  const WL=(r,cc,dx,dy)=>tile(IM.wall,cc*NT,r*NT,NT,NT,dx,dy),WLc=(r,cc,dx,dy)=>tile(wallClean(),cc*NT,r*NT,NT,NT,dx,dy);
   // un tile extra a la derecha/abajo: los trozos se solapan y no se ven costuras
   for(let y=cj*CHT;y<=cj*CHT+CHT&&y<GH;y++)for(let x=ci*CHT;x<=ci*CHT+CHT&&x<GW;x++){const dx=x*PX,dy=y*PX,h=hs(x,y,0);
    if(MAPD.theme=='queen'){paintQ(m,x,y,dx,dy,h);continue}
    if(MAPD.theme=='church'){paintC(m,x,y,dx,dy,h);continue}
    if(sol(x,y)){
-    if(!sol(x,y+1)&&y+1<GH){const l=!(sol(x-1,y)&&!sol(x-1,y+1)),r=!(sol(x+1,y)&&!sol(x+1,y+1));WL(1,l&&!r?0:r&&!l?2:1,dx,dy)}
-    else if(h%100<16){const k=[[0,3],[0,4],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5]][h%8];WL(k[0],k[1],dx,dy)}
-    else WL(0,[0,1,2][h%3],dx,dy)}
+    if(!sol(x,y+1)&&y+1<GH){const l=!(sol(x-1,y)&&!sol(x-1,y+1)),r=!(sol(x+1,y)&&!sol(x+1,y+1));WLc(1,l&&!r?0:r&&!l?2:1,dx,dy)}
+    else if(h%100<16){const k=[[0,3],[0,4],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5]][h%8];WLc(k[0],k[1],dx,dy)}
+    else WLc(0,[0,1,2][h%3],dx,dy)}
    else{
     const v=h%100;if(v<10)FL(2,1,dx,dy);else if(v<17)FL(2,2,dx,dy);else if(v<22)FL(3,1,dx,dy);else FL(3,2,dx,dy);
     const N=sol(x,y-1),So=sol(x,y+1),Wn=sol(x-1,y),E=sol(x+1,y),B=6,Sd=5;
@@ -1309,7 +1341,7 @@ function goFS(){const d=document,e=d.documentElement;
  const r=e.requestFullscreen||e.webkitRequestFullscreen||e.msRequestFullscreen,fb=()=>{PF=!PF;try{scrollTo(0,1)}catch(x){}toast('Pantalla completa no disponible aquí: abre el archivo en tu navegador (menú ⋮ → Pantalla completa o "Añadir a pantalla de inicio")')};
  if(!r){fb();return}
  try{const q=r.call(e,{navigationUI:'hide'});const ok=()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}};if(q&&q.then)q.then(ok).catch(fb);else ok()}catch(x){fb()}}
-$('fs').onclick=goFS;$('fs').ontouchend=null;
+
 addEventListener('dblclick',e=>{if(e.target===cv&&!(document.fullscreenElement||document.webkitFullscreenElement))goFS()});
 let last=0;
 // ===== NETCODE DE PARTIDA ONLINE (host autoritativo) =====
@@ -1330,12 +1362,13 @@ function ngSer(o,d){if(o===null)return null;const t=typeof o;
  else{r={};for(const k in o){if(k[0]=='_')continue;const v=ngSer(o[k],d+1);if(v!==undefined)r[k]=v}}
  ngSeen.delete(o);return r}
 function ngEntSer(e){const r={};for(const k in e){if(k[0]=='_'||NG_ESKIP.has(k))continue;const v=ngSer(e[k],1);if(v!==undefined)r[k]=v}return r}
+function ngPgs(){const o={},n=performance.now();for(const e of[...G.s,G.k])if(e.pid&&e._pg!=null)o[e.pid]=[e._pg,+(n-e._pgT).toFixed(1)];return o}
 function ngSnap(){ngSeen.clear();const g={over:G.over?1:0};for(const k in G){if(NG_GSKIP.has(k)||k[0]=='_')continue;const v=ngSer(G[k],1);if(v!==undefined)g[k]=v}
- return{t:'S',q:++ngSeq,ht:performance.now()/1000,s:G.s.map(ngEntSer),k:ngEntSer(G.k),g,snd:(window.NGSND||[]).splice(0,24)}}
+ return{t:'S',q:++ngSeq,ht:performance.now()/1000,pgs:ngPgs(),s:G.s.map(ngEntSer),k:ngEntSer(G.k),g,snd:(window.NGSND||[]).splice(0,24)}}
 function ngHost(dt){ngAcc+=dt;if(ngAcc<.05)return;ngAcc=0;NET.gbcast(ngSnap())}
 function ngFinal(){if(ngEnd)return;ngEnd=1;try{NET.gbcast(ngSnap())}catch(e){}setTimeout(ngStop,1800)}
-function ngStop(){NETGAME.active=0;ngEnd=0;window.NGSND=null;try{NET.leave()}catch(e){}}
-function ngClientMsg(m){if(!G||!G.netc||!m||m.t!='S'||m.q<=(G._q||0))return;G._q=m.q;const my=G.role=='s'?G.s[0]:null,pst=my&&my.st;
+function ngStop(){NETGAME.active=0;ngEnd=0;window.NGSND=null;window.ONLID=null;try{NET.leave()}catch(e){}}
+function ngClientMsg(m){if(!G||!G.netc||!m||m.t!='S'||m.q<=(G._q||0))return;G._q=m.q;if(m.pgs){const m0=G.role=='k'?G.k:G.s[0],r0=m0&&m0.pid!=null?m.pgs[m0.pid]:null;if(r0){const rt=performance.now()-r0[0]-r0[1];if(rt>0&&rt<5000)NGPING=NGPING==null?rt:NGPING*.8+rt*.2}}const my=G.role=='s'?G.s[0]:null,pst=my&&my.st;
  const L={};for(const e of G.s)L[e.pid]=e;
  const dec=v=>{if(v&&typeof v=='object'){if(v.$p!==undefined)return L[v.$p]||null;if(v.$k)return G.k;if(Array.isArray(v))return v.map(dec);const r={};for(const k in v)r[k]=dec(v[k]);return r}return v};
  const cp=(e,sv)=>{const me=(G.role=='s'&&e===G.s[0])||(G.role=='k'&&e===G.k),d=dec(sv);
@@ -1376,7 +1409,7 @@ function ngClient(dt){if(!G.sgW)G.t-=dt;
 const f=1-Math.exp(-dt*18);
  for(const e of[...G.s,G.k])if(e._tx!==undefined){e._ex=(e._ex||0)+dt;const ex=Math.min(e._ex,.2),tx=e._tx+(e._vx||0)*ex,ty=e._ty+(e._vy||0)*ex;e.x+=(tx-e.x)*f;e.y+=(ty-e.y)*f}
  chaseTick(dt);finalTick();
- ngIA+=dt;if(ngIA>=.05){ngIA=0;const v=inp(),a=G.aim&&G.aim.on&&G.aim.lz?G.aim.ang:null;NET.gsend({t:'in',x:+v.x.toFixed(2),y:+v.y.toFixed(2),a})}}
+ ngIA+=dt;if(ngIA>=.05){ngIA=0;const v=inp(),a=G.aim&&G.aim.on&&G.aim.lz?G.aim.ang:null;NET.gsend({t:'in',x:+v.x.toFixed(2),y:+v.y.toFixed(2),a,pg:performance.now()})}}
 function ngSendUse(i){const e=G.role=='k'?G.k:G.s[0];NET.gsend({t:'u',i,ang:e.ang||0,rtg:e.rtg?{x:e.rtg.x,y:e.rtg.y}:null})}
 // ---- LMS online: el host avisa para que todos vean la intro, oigan la musica y el superviviente del LMS reciba su boton ----
 function ngLmsIntro(id){if(id=='ralsei'){ralseiIntro(()=>{});return}if(id!='susie')return;
@@ -1392,7 +1425,7 @@ function ngLmsGo(id){const C=LMSC[id];if(!C)return;if(window.NGLMSV)window.NGLMS
 function ngLms(m){if(!G||!G.netc||G.over)return;if(m.e=='i')ngLmsIntro(m.id);else if(m.e=='g')ngLmsGo(m.id)}
 window.NETGAME={active:0,
  host(pid,m){if(!G||!G.neth||G.over)return;const e=ngEnt(pid);if(!e||e.st==='dead')return;
-  if(m.t=='in'){e.rin={x:Math.max(-1,Math.min(1,+m.x||0)),y:Math.max(-1,Math.min(1,+m.y||0))};e.rinT=performance.now();e.rlzA=(m.a!=null&&isFinite(m.a))?+m.a:null}
+  if(m.t=='in'){e.rin={x:Math.max(-1,Math.min(1,+m.x||0)),y:Math.max(-1,Math.min(1,+m.y||0))};e.rinT=performance.now();e._pg=m.pg;e._pgT=e.rinT;e.rlzA=(m.a!=null&&isFinite(m.a))?+m.a:null}
   else if(m.t=='u'&&Number.isInteger(m.i)&&isFinite(m.ang)){const hv=e.human;e.human=true;
    try{e.ang=+m.ang;if(e===G.k){if(m.i>=0&&m.i<e.kit.length)kUse(m.i)}else{if(m.rtg&&isFinite(m.rtg.x)&&isFinite(m.rtg.y))e.rtg={x:+m.rtg.x,y:+m.rtg.y};if(m.i>=0&&m.i<e.ab.length)sUse(e,m.i)}}finally{e.human=hv}}
   else if(m.t=='lz'&&e!==G.k){if(m.on){if(isFinite(m.ang))e.ang=+m.ang;lzStart(e)}else lzStop(e)}},
@@ -1402,7 +1435,16 @@ window.NETGAME={active:0,
   else if(e.st!='dead'&&e.st!='esc'){e.st='dead';e.hp=0;try{lzStop(e)}catch(x){}toast((e.nm||'Un jugador')+' se desconectó')}},
  lost(){if(G&&G.netc&&!G.over&&!G._ended){toast('Se perdió la conexión con el host');G._ended=1;G.over=0;end()}setTimeout(ngStop,600)}};
 
-function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;
+// ===== CONTADOR DE FPS / MS / PING (F3 lo oculta o muestra en PC) =====
+const FPSB=document.createElement('div');FPSB.id='fpsb';document.body.appendChild(FPSB);
+let FPSN=0,FPST=0,NGPING=null,FPSON=1;
+addEventListener('keydown',e=>{if(e.key=='F3'){e.preventDefault();FPSON=!FPSON;if(!FPSON)FPSB.style.display='none'}});
+function fpsTick(raw){if(!(G&&!G.over&&FPSON)){if(FPSB.style.display!='none')FPSB.style.display='none';FPSN=FPST=0;return}
+ if(raw<.5){FPSN++;FPST+=raw}
+ if(FPST>=.5){const fps=FPSN/FPST,ms=1000*FPST/FPSN;FPSN=FPST=0;let t=Math.round(fps)+' FPS · '+ms.toFixed(1)+' ms';
+  if(G.netc)t+='<br>PING '+(NGPING==null?'--':Math.round(NGPING))+' ms';else if(G.neth)t+='<br>HOST';
+  FPSB.style.color=fps>=50?'#7CFC00':fps>=30?'#ffd23f':'#ff5a4a';FPSB.innerHTML=t;FPSB.style.display='block'}}
+function loop(t){const raw=(t-last)/1000||0,dt=Math.min(.05,raw);last=t;fpsTick(raw);
  if(PCM&&G&&!G.over&&raw<.5){RSf=RSf*.92+raw*.08;RSt+=raw;if(RSt>1.5){RSt=0;if(RSf>.024&&RS>.55){RS=Math.max(.55,+(RS-.15).toFixed(2));rs()}else if(RSf<.0185&&RS<1){RS=Math.min(1,+(RS+.1).toFixed(2));rs()}}}
  if(G){if(!G.over){if(G.netc)ngClient(dt);else{step(dt);if(G.neth)ngHost(dt)}}hud()}draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
@@ -1572,8 +1614,8 @@ function srvWire(){const q=id=>g(id);
  if(q('sJoin'))q('sJoin').onclick=()=>{const c=(q('sCode').value||'').trim().toUpperCase();if(!c){q('sMsg').textContent='Escribe el código.';return}q('sMsg').textContent='Buscando sala…';NET.probe(c,r=>{if(r)enter(r);else{const m=q('sMsg');if(m)m.textContent='No se encontró esa sala (o ya empezó / está llena).'}})};
  if(q('sBack'))q('sBack').onclick=()=>{if(SV.dataset.v=='menu'){reveal(MD);setTimeout(()=>{SV.style.display='none'},750)}else srvView('menu')}}
 g('tOn').onclick=()=>{if(MD.dataset.busy)return;MD.dataset.busy=1;tSel();sig='';NET.dirStart();srvView('menu');setTimeout(()=>{reveal(SV);setTimeout(()=>{MD.style.display='none';delete MD.dataset.busy},750)},300)};
-window.onlineBack=()=>{NET.leave();window.ONL=null;sig='';srvView(SV.dataset.v||'menu')};
-window.onlineStart=()=>{window.ONLR=window.ONL?1:0;window.ONLG=window.ONL?(window.ONLSNAP&&window.ONLSNAP.length?window.ONLSNAP:NET.peers().map(m=>({role:m.role,pick:m.pick,me:m.me}))).slice().sort((a,b)=>a.me<b.me?-1:1):null;window.ONLGO=0;window.ONLH=window.ONL?NET.host():0;if(!window.ONL)return;window.ONL=null;NET.toGame();SV.style.display='none'};
+window.onlineBack=()=>{NET.leave();window.ONL=null;window.ONLID=null;sig='';srvView(SV.dataset.v||'menu')};
+window.onlineStart=()=>{window.ONLR=window.ONL?1:0;window.ONLG=window.ONL?(window.ONLSNAP&&window.ONLSNAP.length?window.ONLSNAP:NET.peers().map(m=>({role:m.role,pick:m.pick,me:m.me}))).slice().sort((a,b)=>a.me<b.me?-1:1):null;window.ONLGO=0;window.ONLH=window.ONL?NET.host():0;window.ONLID=window.ONL?String(window.ONL.id):null;if(!window.ONL)return;window.ONL=null;NET.toGame();SV.style.display='none'};
 window.onlineWait=()=>!!window.ONL&&!NET.ready();
 setInterval(()=>{if(SV.style.display=='flex'&&SV.dataset.v=='pub'&&!window.ONL)srvView('pub')},1500);
 // sincroniza la sala: elecciones de los demas (sin bots), reloj compartido y espera de jugadores
@@ -1616,4 +1658,222 @@ html:not(.pc) #kbs{display:none}html.pc #tchelp{display:none}
 .kb{flex:1;min-width:0;height:30px;background:#000;border:2px solid #d9d9ff;color:#fff;font:inherit;font-size:.9em;padding:0 6px;box-sizing:border-box}
 .kb:hover,.kb.on{border-color:#ffd400}.kb.on{color:#ffd400}
 </style>
+<script id="account-auth-script">
+
+// ===== CUENTAS (registro con verificación real por correo) =====
+// Usa Supabase Auth: envía el correo de verificación, cifra las contraseñas (bcrypt) y guarda las cuentas. Ver cuentas_supabase.sql.
+// 1) Crea un proyecto gratis en supabase.com  2) Pega abajo "Project URL" y la clave "anon public" (Settings > API). NUNCA pongas la service_role.
+// 3) Ejecuta cuentas_supabase.sql en el SQL Editor  4) Authentication > URL Configuration: Site URL = la dirección donde publiques el juego.
+const AUTH_CFG={url:'https://muetgjacvjuckfaxigdx.supabase.co',key:'sb_publishable_1S9oYD2JPxO16DHZTAyptw_uWYNSXwo'};
+(()=>{
+const q=id=>document.getElementById(id),A=q('tacc'),M=q('taM');
+const sb=(AUTH_CFG.url&&AUTH_CFG.key&&window.supabase)?window.supabase.createClient(AUTH_CFG.url,AUTH_CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let mode='login',recovering=false,busy=false;
+const redirect=()=>location.origin+location.pathname;
+const msg=(t,ok)=>{M.textContent=t||'';M.style.color=ok?'#7dff9a':'#ff8a8a'};
+const okEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const okUser=u=>/^[A-Za-z0-9_]{3,16}$/.test(u);
+const okPass=p=>p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+function setMode(m){mode=m;const reg=m=='reg',lg=m=='login',fg=m=='forgot',rc=m=='rec';
+ q('taH').textContent=reg?'Crear cuenta':lg?'Iniciar sesión':fg?'Recuperar contraseña':'Nueva contraseña';
+ q('taE').style.display=rc?'none':'';q('taU').style.display=reg?'':'none';q('taP').style.display=fg?'none':'';q('taP2').style.display=(reg||rc)?'':'none';
+ q('taP').autocomplete=lg?'current-password':'new-password';q('taP').placeholder=rc?'Nueva contraseña':'Contraseña';
+ q('taGo').textContent=reg?'Registrarme':lg?'Entrar':fg?'Enviar correo':'Guardar contraseña';
+ q('taFg').style.display=lg?'':'none';q('taRs').style.display='none';
+ q('taL').classList.toggle('on',lg||fg);q('taR').classList.toggle('on',reg);q('taTabs').style.display=rc?'none':'';
+ q('taHint').textContent=reg?'Usa 3-16 caracteres (letras, números o _) y una contraseña de 8+ con letras y números. Te enviaremos un correo para verificar tu cuenta.':'';msg('')}
+function err(e){const t=((e&&e.message)||'')+'',c=(e&&e.code)||'';
+ if(/Invalid login/i.test(t))return'Correo o contraseña incorrectos.';
+ if(/not confirmed/i.test(t)||c=='email_not_confirmed'){q('taRs').style.display='';return'Debes verificar tu correo antes de entrar. Revisa tu bandeja (y spam).'}
+ if(/already registered/i.test(t)||c=='user_already_exists')return'Ese correo ya tiene una cuenta.';
+ if(/Database error saving new user/i.test(t))return'Ese nombre de usuario ya está en uso.';
+ if(/rate limit/i.test(t)||c=='over_email_send_rate_limit')return'Demasiados intentos. Espera unos minutos.';
+ if(/fetch|network/i.test(t))return'Sin conexión con el servidor de cuentas.';
+ if(/same password|different from the old/i.test(t))return'Elige una contraseña distinta a la anterior.';
+ return t||'Ocurrió un error. Intenta de nuevo.'}
+function show(){A.style.display='flex'}
+function hide(){A.style.display='none'}
+function badge(){let b=q('tuser');const T=q('title');if(!b&&T){b=document.createElement('div');b.id='tuser';T.appendChild(b)}if(!b)return;
+ const p=window.PLAYER;b.innerHTML='';if(!p)return;const s=document.createElement('span');s.textContent='👤 '+p.username;b.appendChild(s);
+ const x=document.createElement('button');x.textContent='Salir';x.onclick=async()=>{if(sb)await sb.auth.signOut()};b.appendChild(x)}
+function onUser(u){if(!u||!u.email_confirmed_at){window.PLAYER=null;if(window.CHAT)window.CHAT.setName('Jugador'+Math.floor(1000+Math.random()*9000));badge();show();return}
+ window.PLAYER={id:u.id,email:u.email,username:(u.user_metadata&&u.user_metadata.username)||u.email.split('@')[0]};badge();hide()}
+async function submit(){if(busy)return;const e=q('taE').value.trim(),u=q('taU').value.trim(),p=q('taP').value,p2=q('taP2').value;
+ if(!sb)return msg('Las cuentas aún no están configuradas.');
+ if(mode!='rec'&&!okEmail(e))return msg('Escribe un correo válido.');
+ if(mode=='reg'){if(!okUser(u))return msg('Usuario: 3-16 caracteres, solo letras, números o _.');if(!okPass(p))return msg('La contraseña debe tener 8+ caracteres con letras y números.');if(p!==p2)return msg('Las contraseñas no coinciden.')}
+ if(mode=='login'&&!p)return msg('Escribe tu contraseña.');
+ if(mode=='rec'){if(!okPass(p))return msg('La contraseña debe tener 8+ caracteres con letras y números.');if(p!==p2)return msg('Las contraseñas no coinciden.')}
+ busy=true;q('taGo').disabled=true;msg('Un momento…',true);
+ try{
+  if(mode=='reg'){const ok=await sb.rpc('username_available',{n:u});if(ok.error)throw ok.error;if(ok.data===false)throw{message:'Database error saving new user'};
+   const r=await sb.auth.signUp({email:e,password:p,options:{data:{username:u},emailRedirectTo:redirect()}});if(r.error)throw r.error;
+   if(r.data.user&&r.data.user.identities&&r.data.user.identities.length==0)throw{message:'User already registered'};
+   msg('¡Cuenta creada! Te enviamos un correo de verificación a '+e+'. Confírmalo y luego inicia sesión.',true);setMode('login');q('taE').value=e;msg('¡Cuenta creada! Te enviamos un correo de verificación a '+e+'. Confírmalo y luego inicia sesión.',true)}
+  else if(mode=='login'){const r=await sb.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;
+   if(!r.data.user.email_confirmed_at){await sb.auth.signOut();throw{message:'Email not confirmed'}}onUser(r.data.user)}
+  else if(mode=='forgot'){const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:redirect()});if(r.error)throw r.error;msg('Si ese correo tiene cuenta, te enviamos un enlace para cambiar la contraseña.',true)}
+  else{const r=await sb.auth.updateUser({password:p});if(r.error)throw r.error;recovering=false;q('taP').value=q('taP2').value='';msg('Contraseña actualizada.',true);const s=await sb.auth.getSession();onUser(s.data.session&&s.data.session.user)}
+ }catch(x){msg(err(x))}finally{busy=false;q('taGo').disabled=false}}
+q('taF').onsubmit=ev=>{ev.preventDefault();submit()};
+q('taL').onclick=()=>setMode('login');q('taR').onclick=()=>setMode('reg');q('taFg').onclick=()=>setMode('forgot');
+q('taRs').onclick=async()=>{const e=q('taE').value.trim();if(!sb||!okEmail(e))return msg('Escribe tu correo para reenviar la verificación.');
+ const r=await sb.auth.resend({type:'signup',email:e,options:{emailRedirectTo:redirect()}});r.error?msg(err(r.error)):msg('Correo de verificación reenviado.',true)};
+q('taSkip').onclick=hide;
+if(!sb){setMode('login');q('taNo').style.display='';q('taSkip').style.display='';q('taF').style.display='none';q('taTabs').style.display='none';show();return}
+setMode('login');show();
+sb.auth.onAuthStateChange((ev,s)=>{if(ev=='PASSWORD_RECOVERY'){recovering=true;show();setMode('rec');return}
+ if(recovering)return;if(ev=='SIGNED_OUT'){onUser(null);setMode('login')}else if(s&&s.user&&ev!='INITIAL_SESSION')onUser(s.user)});
+sb.auth.getSession().then(r=>{const s=r.data&&r.data.session;if(!recovering&&s&&s.user)onUser(s.user)});
+})();
+
+</script>
+<script id="online-chat-script">
+/* ============================================================================
+   chat_online.js  -  jugadores conectados + chat regional (inicio) + chat de partida online
+   - Usa Supabase Realtime (Presence + Broadcast). No hacen falta tablas ni SQL.
+   - Pasos: crear proyecto en supabase.com -> Project Settings > API -> copiar "Project URL" y "anon public key"
+            y pegarlos en SB_URL / SB_KEY. Subir este archivo junto al juego y agregar al final del documento:
+            el archivo JavaScript junto al juego
+   - Se integra solo con tu juego: usa #title, window.ONL (sala), window.NETGAME y la clase .tpan de tus cajas.
+   - Cambiar el nombre desde el juego:  CHAT.setName('Mark')   |  o definir window.CHAT_NAME = 'Mark' antes de cargar.
+   - Partida: boton 💬 arriba a la derecha (o tecla Enter).  Inicio: boton 💬 abajo a la izquierda.
+   ============================================================================ */
+(() => {
+const SB_URL = 'https://muetgjacvjuckfaxigdx.supabase.co', SB_KEY = 'sb_publishable_1S9oYD2JPxO16DHZTAyptw_uWYNSXwo';
+const MAXLEN = 140, COOLDOWN = 1500, KEEP = 60, BAD = []; // BAD: palabras a tapar con ***
+
+const REGIONES = { sudamerica: 'Sudamérica', norteamerica: 'Norteamérica y Centroamérica', europa: 'Europa', asia: 'Asia', africa: 'África', oceania: 'Oceanía', global: 'Global' };
+const SA = /Argentina|Buenos_Aires|Cordoba|Montevideo|Santiago|Asuncion|La_Paz|Lima|Bogota|Guayaquil|Caracas|Sao_Paulo|Bahia|Manaus|Fortaleza|Recife|Belem|Cuiaba|Campo_Grande|Punta_Arenas|Guyana|Paramaribo|Cayenne|Noronha/;
+function detectarRegion() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '', a = tz.split('/')[0];
+  if (a === 'America') return SA.test(tz) ? 'sudamerica' : 'norteamerica';
+  return { Europe: 'europa', Asia: 'asia', Africa: 'africa', Australia: 'oceania', Pacific: 'oceania' }[a] || 'global';
+}
+const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
+const UID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2);
+let nombre = (typeof window.CHAT_NAME === 'string' && window.CHAT_NAME) || ls.get('chat_name') || 'Jugador' + Math.floor(1000 + Math.random() * 9000);
+let region = ls.get('chat_region') || detectarRegion();
+let sb = null, canalRegion = null, canalPartida = null, salaActual = null, ultimoEnvio = 0, ultimoTexto = '';
+
+/* ---------------- interfaz ---------------- */
+const css = document.createElement('style');
+css.textContent = `
+#oc{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:130;color:#fff;font:700 13px monospace;background:#000b;padding:4px 10px;border:2px solid #fff;display:none}
+#oc i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3f6;margin-right:6px;box-shadow:0 0 6px #3f6}
+.cbtn{position:fixed;z-index:130;width:48px;height:48px;font-size:22px;background:#000c;color:#fff;border:3px solid #fff;cursor:pointer;display:none}
+#rcb{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#mcb{right:12px;top:calc(70px + env(safe-area-inset-top,0px))}
+.cbox{position:fixed;z-index:131;display:none;flex-direction:column;gap:6px;width:min(92vw,340px);box-sizing:border-box;background:rgba(0,0,0,.78);color:#fff;font-size:13px}
+#rc{left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));height:min(60vh,300px)}
+#mc{right:12px;top:calc(124px + env(safe-area-inset-top,0px));width:min(70vw,320px);height:min(46vh,230px)}
+.chead{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.chead select,.cin input{font:inherit;color:#fff;background:#111;border:2px solid #fff;padding:4px;min-width:0}
+.chead select{flex:1}.chead span{white-space:nowrap;color:#9f9}
+.cx{background:none;border:0;color:#fff;font:700 16px monospace;cursor:pointer}
+.clog{flex:1;overflow-y:auto;word-break:break-word;line-height:1.35;touch-action:pan-y}
+.clog div{margin:2px 0}.clog .sys{color:#aaa;font-style:italic}
+.cin{display:flex;gap:6px}.cin input{flex:1}.cin button{font:inherit;color:#fff;background:#000;border:2px solid #fff;padding:4px 10px;cursor:pointer}
+`;
+document.head.appendChild(css);
+const el = (t, p = {}, h = '') => Object.assign(document.createElement(t), p, h ? { innerHTML: h } : {});
+document.body.appendChild(el('div', { id: 'oc' }, '<i></i><b id="ocn">…</b> en línea'));
+document.body.appendChild(el('button', { id: 'rcb', className: 'cbtn', title: 'Chat de tu región' }, '💬'));
+document.body.appendChild(el('button', { id: 'mcb', className: 'cbtn', title: 'Chat de la partida' }, '💬'));
+document.body.appendChild(el('div', { id: 'rc', className: 'cbox tpan' },
+  `<div class="chead"><select id="rsel"></select><span id="rn"></span><button class="cx" data-c="rc">✕</button></div>
+   <div class="clog" id="rlog"></div><div class="cin"><input id="rin" maxlength="${MAXLEN}" placeholder="Escribe un mensaje…"><button id="rsend">▶</button></div>`));
+document.body.appendChild(el('div', { id: 'mc', className: 'cbox tpan' },
+  `<div class="chead"><b>Chat de la partida</b><button class="cx" data-c="mc">✕</button></div>
+   <div class="clog" id="mlog"></div><div class="cin"><input id="min" maxlength="${MAXLEN}" placeholder="Mensaje al equipo…"><button id="msend">▶</button></div>`));
+const $ = id => document.getElementById(id);
+$('rsel').innerHTML = Object.entries(REGIONES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('rsel').value = REGIONES[region] ? region : 'global';
+document.querySelectorAll('.cx').forEach(b => b.onclick = () => { $(b.dataset.c).style.display = 'none' });
+['rin', 'min'].forEach(id => { // no dejar que las teclas escritas disparen habilidades del juego
+  const i = $(id); ['keydown', 'keyup', 'keypress'].forEach(ev => i.addEventListener(ev, e => e.stopPropagation()));
+});
+
+/* ---------------- mensajes ---------------- */
+function limpiar(t) {
+  t = String(t || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
+  for (const w of BAD) if (w) t = t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '***');
+  return t;
+}
+function color(n) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h},70%,72%)`; }
+function pintar(logId, m, sistema) {
+  const log = $(logId), d = el('div'); if (sistema) { d.className = 'sys'; d.textContent = m; }
+  else { const b = el('b'); b.textContent = m.n; b.style.color = color(m.n); d.append(b, ': ' + m.t); } // textContent: sin HTML inyectado
+  const abajo = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  log.appendChild(d); while (log.children.length > KEEP) log.removeChild(log.firstChild);
+  if (abajo) log.scrollTop = log.scrollHeight;
+}
+function enviar(canal, inputId) {
+  const i = $(inputId), t = limpiar(i.value), ahora = Date.now();
+  if (!t || !canal || ahora - ultimoEnvio < COOLDOWN || t === ultimoTexto) return;
+  ultimoEnvio = ahora; ultimoTexto = t; i.value = '';
+  canal.send({ type: 'broadcast', event: 'msg', payload: { n: nombre, t } });
+}
+
+/* ---------------- Supabase ---------------- */
+function conectar() {
+  sb = window.supabase.createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
+  // 1) jugadores conectados (presencia global)
+  const pres = sb.channel('online-users', { config: { presence: { key: UID } } });
+  pres.on('presence', { event: 'sync' }, () => { $('ocn').textContent = Object.keys(pres.presenceState()).length; })
+      .subscribe(async s => { if (s === 'SUBSCRIBED') await pres.track({ t: Date.now() }); });
+  entrarRegion(region);
+}
+function entrarRegion(r) {
+  if (canalRegion) sb.removeChannel(canalRegion);
+  region = r; ls.set('chat_region', r); $('rlog').innerHTML = ''; $('rn').textContent = '';
+  pintar('rlog', 'Conectado a: ' + REGIONES[r], 1);
+  const ch = sb.channel('region-' + r, { config: { broadcast: { self: true }, presence: { key: UID } } });
+  ch.on('broadcast', { event: 'msg' }, ({ payload }) => payload && payload.t && pintar('rlog', { n: String(payload.n || '?').slice(0, 20), t: limpiar(payload.t) }))
+    .on('presence', { event: 'sync' }, () => { $('rn').textContent = '👥 ' + Object.keys(ch.presenceState()).length; })
+    .subscribe(async s => { if (s === 'SUBSCRIBED') await ch.track({ t: Date.now() }); });
+  canalRegion = ch;
+}
+function entrarPartida(id) {
+  salirPartida(); if (!id) return; salaActual = id; $('mlog').innerHTML = '';
+  pintar('mlog', 'Chat de la sala ' + id, 1);
+  const ch = sb.channel('partida-' + id, { config: { broadcast: { self: true } } });
+  ch.on('broadcast', { event: 'msg' }, ({ payload }) => {
+    if (!payload || !payload.t) return;
+    const m = { n: String(payload.n || '?').slice(0, 20), t: limpiar(payload.t) }; pintar('mlog', m);
+    if ($('mc').style.display !== 'flex') { $('mc').style.display = 'flex'; clearTimeout(entrarPartida._h); entrarPartida._h = setTimeout(() => { if (document.activeElement !== $('min')) $('mc').style.display = 'none' }, 6000); } // vista previa 6 s
+  }).subscribe();
+  canalPartida = ch;
+}
+function salirPartida() { if (canalPartida) { sb.removeChannel(canalPartida); canalPartida = null; } salaActual = null; $('mc').style.display = 'none'; }
+
+/* ---------------- enlace con el juego ---------------- */
+$('rsel').onchange = e => entrarRegion(e.target.value);
+$('rsend').onclick = () => enviar(canalRegion, 'rin');
+$('msend').onclick = () => enviar(canalPartida, 'min');
+$('rin').addEventListener('keydown', e => { if (e.key === 'Enter') enviar(canalRegion, 'rin'); });
+$('min').addEventListener('keydown', e => { if (e.key === 'Enter') { enviar(canalPartida, 'min'); } if (e.key === 'Escape') { $('mc').style.display = 'none'; e.target.blur(); } });
+$('rcb').onclick = () => { const b = $('rc'); b.style.display = b.style.display === 'flex' ? 'none' : 'flex'; if (b.style.display === 'flex') $('rlog').scrollTop = 1e9; };
+$('mcb').onclick = () => { const b = $('mc'); b.style.display = b.style.display === 'flex' ? 'none' : 'flex'; if (b.style.display === 'flex') $('min').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Enter' && salaActual && document.activeElement.tagName !== 'INPUT') { $('mc').style.display = 'flex'; $('min').focus(); e.preventDefault(); } });
+
+setInterval(() => { // muestra/oculta widgets segun donde estes (inicio o partida) y detecta la sala online
+  const tt = document.getElementById('title'), acc = document.getElementById('tacc'), cuentaVisible = !!acc && getComputedStyle(acc).display !== 'none';
+  const enInicio = !!tt && getComputedStyle(tt).display !== 'none' && !tt.classList.contains('out') && !cuentaVisible;
+  if (window.PLAYER && window.PLAYER.username && window.CHAT && window.CHAT.name() !== window.PLAYER.username) window.CHAT.setName(window.PLAYER.username);
+  const sala = (window.NETGAME && window.NETGAME.active && window.ONLID) ? String(window.ONLID) : null;
+  $('oc').style.display = (enInicio || sala) ? 'block' : 'none';
+  $('rcb').style.display = enInicio ? 'block' : 'none';
+  if (!enInicio) $('rc').style.display = 'none';
+  $('mcb').style.display = sala ? 'block' : 'none';
+  if (sb && sala !== salaActual) entrarPartida(sala);
+}, 500);
+
+window.CHAT = { setName(n) { n = limpiar(n).slice(0, 20); if (n) { nombre = n; ls.set('chat_name', n); } return nombre; }, name: () => nombre, region: () => region };
+
+if (window.supabase) conectar();
+else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', onload: conectar, onerror: () => console.warn('chat_online: no se pudo cargar Supabase') }); document.head.appendChild(s); }
+})();
+
+</script>
 </body></html>
