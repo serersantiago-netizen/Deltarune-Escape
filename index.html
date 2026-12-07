@@ -240,6 +240,18 @@ html.pc #fpsb{zoom:var(--us)}
 #taHint{color:#fff;opacity:.7;font:clamp(10px,2.2vw,13px) PixFont,system-ui,sans-serif;text-align:center}
 #tuser{position:absolute;top:10px;right:12px;display:flex;gap:8px;align-items:center;color:#fff;font:clamp(11px,2.4vw,15px) PixFont,system-ui,sans-serif;z-index:3}
 #tuser button{background:#000;color:#fff;border:2px solid #d280fe;padding:4px 10px;font:inherit;cursor:pointer}</style>
+
+<style id="adt-layout-update-2026">
+/* HUD: contador de jugadores junto a FPS/MS, sin invadir el temporizador */
+@media (min-width: 700px) {
+  html.pc #oc { left:auto; right:calc(122px + env(safe-area-inset-right,0px)); top:calc(8px + env(safe-area-inset-top,0px)); transform:none; white-space:nowrap; }
+}
+/* Letras LMS: un poco más abajo y más grandes en computadora */
+html.pc #lyr { top:calc(62px + env(safe-area-inset-top,0px)); font-size:clamp(18px,3.8vw,28px); line-height:1.3; }
+/* Cuenta a la izquierda; avisos (!) a la derecha */
+#tuser { left:calc(12px + env(safe-area-inset-left,0px)); right:auto; }
+#title>#tinfo { right:calc(12px + env(safe-area-inset-right,0px)); left:auto; }
+</style>
 </head><body>
 <canvas id="c"></canvas><canvas id="tp" width="13" height="116"></canvas>
 <div id="timer"></div><div id="lyr"></div><div id="flk"></div><div id="pts"></div><div id="bars"></div><div id="msg"></div>
