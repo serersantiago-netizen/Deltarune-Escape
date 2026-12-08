@@ -578,7 +578,7 @@ function lbOpen(r){const L=r=='s'?SC:KC,ids=Object.keys(L);
  $('lbcards').innerHTML=ids.map(id=>{const c=L[id];const inner=r=='s'&&LBL[id]?`<div class="hw"><div class="sz"><div class="hb" style="--c:${HBC[id]}"><img src="${LBL[id]}" alt=""><i class="bg"><u></u></i><svg viewBox="0 0 372 65">${hbNum(c.hp,c.hp)}</svg></div></div></div>`:`<b>${c.n}</b>`;
   return `<button class="lbk" data-id="${id}" style="--c:${c.col}">${inner}</button>`}).join('');
  $('lbinfo').textContent=r=='s'?'Elige tu superviviente':'Elige tu asesino';$('lbgo').disabled=true;
- $('lbgo').style.display=(window.ONL&&!window.ONL.priv)?'none':'';
+ $('lbgo').style.display=window.ONL?'none':'';
  [...$('lbcards').children].forEach(b=>b.onclick=()=>lbPick(b.dataset.id));
  $('lbgo').onclick=()=>{if(LB&&LB.sel){if(window.ONL&&window.onlineWait&&onlineWait()){toast('Esperando jugadores: mínimo '+NET.min()+' ('+(window.ONL&&window.ONL.priv?'servidor privado':'servidor público')+'), con 1 asesino y al menos 1 superviviente');return}if(window.ONL&&window.NET)NET.go();lbFinalize();start(LB.r,LB.sel)}};
  $('lbback').onclick=()=>{lbClose(1);if(window.ONL&&window.onlineBack){onlineBack();return}showRoles();$('menu').style.display=''};
@@ -605,7 +605,7 @@ function lbTimeout(){if(window.ONL&&window.NET)NET.go();if(!LB.sel){const L=LB.r
 const LBD=new Map();let LBT=null;
 function lbDark(im){let c=LBD.get(im);if(!c){c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(4,4,14,.93)';x.fillRect(0,0,c.width,c.height);LBD.set(im,c)}return c}
 function lbLoop(now){if(!LB)return;LB.raf=requestAnimationFrame(lbLoop);
- {const el=(now-LB.t0)/1000,rem=Math.max(0,30-el),tm=$('lbtime'),publicOnline=!!(window.ONL&&!window.ONL.priv);for(const b of LB.bots)if(!publicOnline&&!b.done&&el>=b.at)lbBotPick(b);if(publicOnline){tm.textContent=rem>0?'Selecciona tu personaje · '+Math.ceil(rem)+' s':'Preparando la partida…'}else{tm.textContent=(window.ONL&&window.onlineWait&&onlineWait())?'Esperando jugadores… '+NET.count()+'/'+NET.min()+' mín.':'Tiempo: '+Math.ceil(rem)+' s';if(rem<=0&&!LB.ended){LB.ended=1;lbTimeout();return}}tm.style.color=rem<=5&&Math.floor(now/300)%2?'#ff4040':'#ffe600'}const cv=$('lbc'),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
+ {const el=(now-LB.t0)/1000,rem=Math.max(0,30-el),tm=$('lbtime'),online=!!window.ONL;for(const b of LB.bots)if(!online&&!b.done&&el>=b.at)lbBotPick(b);if(online){tm.textContent=rem>0?'Selecciona tu personaje · '+Math.ceil(rem)+' s':'Preparando la partida…'}else{tm.textContent='Tiempo: '+Math.ceil(rem)+' s';if(rem<=0&&!LB.ended){LB.ended=1;lbTimeout();return}}tm.style.color=rem<=5&&Math.floor(now/300)%2?'#ff4040':'#ffe600'}const cv=$('lbc'),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr),h=Math.round(cv.clientHeight*dpr);if(!w||!h)return;if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}
  const c=cv.getContext('2d'),W=w,H=h,dt=Math.min(.05,(now-LB.last)/1000);LB.last=now;c.imageSmoothingEnabled=false;c.fillStyle='#000';c.fillRect(0,0,W,H);
  if(LB.r=='k'){lbArt(c,W,H,now);return}
  const bg=LB.bg,bw_=bg&&bg.win.naturalWidth?bg.win.naturalWidth:21,bh_=bg&&bg.win.naturalHeight?bg.win.naturalHeight:61,fw_=bg&&bg.flr.naturalWidth?bg.flr.naturalWidth:21,k=Math.max(1,Math.round(H/(bh_+fw_))),wallH=bh_*k,tw=bw_*k,ft=fw_*k,sp=H*.22,scr=now/1000*sp,ox=-Math.floor(scr%tw),oxf=-Math.floor(scr%ft);
@@ -711,8 +711,8 @@ function showVictory2(esc,KW){const st=G.st,h=G.s[0],V=$('vic2'),dead=(h.st=='de
  const cnt=(el,to,t0)=>setTimeout(()=>{const T=performance.now(),f=n=>{const p=Math.min(1,(n-T)/900);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1&&V.style.display=='flex')requestAnimationFrame(f)};requestAnimationFrame(f)},(t0+DROP)*1000);
  $('rvSc').textContent='0';$('rvEa').textContent='0';cnt($('rvSc'),score,tScore);cnt($('rvEa'),earns,tScore+.1);
  clearTimeout(showVictory2.h);showVictory2.h=setTimeout(()=>{try{sfx('title_sel');sfx(['S','A','B'].includes(rk)?'vic_applause':'vic_aww')}catch(e){}},(rd+DROP)*1000);
- $('rvBtn').onclick=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end');showRoles();$('menu').style.display='flex';onServerMatchFinished()};
- clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.classList.remove('go','drop','end');V.style.display='flex';void V.offsetWidth;V.classList.add('drop');showVictory2.e=setTimeout(()=>{if(V.style.display=='flex'){V.classList.add('end');try{sfx('title_sel')}catch(x){}}},(rd+DROP+1.6)*1000);const role=G.role,cid=G.role=='k'?G.k.id:G.s[0].id,stop=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end')};$('rvLob').onclick=()=>{stop();$('mt').textContent=MT0;$('md').textContent=MD0;showRoles();window.TM.style.display='none';window.tmReveal(window.TMD);onServerMatchFinished()};$('rvAg').onclick=()=>{stop();onServerMatchFinished(()=>startMatchNow(role,cid))};[.42,.76].forEach(f=>setTimeout(()=>{if(V.style.display=='flex'){try{sfx('hit')}catch(x){}}},f*DROP*1000));showVictory2.g=setTimeout(()=>{if(V.style.display=='flex'){V.classList.remove('drop');V.classList.add('go')}},DROP*1000)}
+ $('rvEnd').style.display='none';$('rvBtn').style.display='none';
+ clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.classList.remove('go','drop','end');V.style.display='flex';void V.offsetWidth;V.classList.add('drop');showVictory2.e=setTimeout(()=>{if(V.style.display=='flex'){V.style.display='none';V.classList.remove('go','drop','end');onServerMatchFinished()}},(rd+DROP+1.6)*1000);const role=G.role,cid=G.role=='k'?G.k.id:G.s[0].id,stop=()=>{(showVictory2.bt||[]).forEach(clearTimeout);clearTimeout(showVictory2.h);clearTimeout(showVictory2.g);clearTimeout(showVictory2.e);V.style.display='none';V.classList.remove('go','drop','end')};$('rvLob').onclick=()=>{stop();$('mt').textContent=MT0;$('md').textContent=MD0;showRoles();window.TM.style.display='none';window.tmReveal(window.TMD);onServerMatchFinished()};$('rvAg').onclick=()=>{stop();onServerMatchFinished(()=>startMatchNow(role,cid))};[.42,.76].forEach(f=>setTimeout(()=>{if(V.style.display=='flex'){try{sfx('hit')}catch(x){}}},f*DROP*1000));showVictory2.g=setTimeout(()=>{if(V.style.display=='flex'){V.classList.remove('drop');V.classList.add('go')}},DROP*1000)}
 function showVictory(esc){if(VICIMGS[G.s[0].id]){showVictory2(esc);return}const st=G.st,id=G.s[0].id,rk=vicRank(esc);
  $('vimg').src=id=='ralsei'?VICIMG[rk]:(SP[id]&&SP[id].f&&SP[id].f[0]?SP[id].f[0].src:'');
  $('vs1').textContent=st.stuns;$('vs2').textContent=st.rev;$('vs3').textContent=vicT(st.dng)+' de '+vicT(st.t);
@@ -1582,14 +1582,16 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
   if(!selectionActive){
    if(!readyF()){countdownStarted=false;t0=now()}
    else if(!countdownStarted){countdownStarted=true;t0=now()}
-   const m=list(),pk={t:'st',m,el:countdownStarted?Math.max(0,(now()-t0)/1000):0,rest:1};
-   for(const k in conns)send(conns[k].c,pk);st={m,el:pk.el,at:now()};return
+   const m=list(),pk={t:'st',m,el:0,phase:'rest'};
+   for(const k in conns)send(conns[k].c,pk);st={m,el:0,at:now(),phase:'rest'};return
   }
-  const elapsed=(now()-t0)/1000;
-  // En servidores públicos, el host decide el inicio tras la selección o sus 30 segundos.
-  if(!room.priv&&((readyF()&&allPickedF())||elapsed>=SELT)){if(elapsed>=SELT)fillMissingPicks();doGo();return}
-  const m=list(),pk={t:'st',m,el:elapsed};
-  for(const k in conns)send(conns[k].c,pk);st={m,el:pk.el,at:now()}}
+  // Si cae la cantidad de jugadores por debajo del mínimo, la selección espera y reinicia su reloj.
+  if(!readyF())t0=now();
+  const elapsed=readyF()?Math.max(0,(now()-t0)/1000):0;
+  // El host decide para salas públicas y privadas: todos eligen o vence el límite de 30 s.
+  if(readyF()&&(allPickedF()||elapsed>=SELT)){if(elapsed>=SELT)fillMissingPicks();doGo();return}
+  const m=list(),pk={t:'st',m,el:elapsed,phase:'selection'};
+  for(const k in conns)send(conns[k].c,pk);st={m,el:pk.el,at:now(),phase:'selection'}}
  function doGo(){if(!room||!room.host||goDone)return;goDone=1;started=1;const team=Object.values(members).map(x=>({me:x.me,role:x.role,pick:x.pick}));for(const k in conns)send(conns[k].c,{t:'go',team});window.ONLTEAM=team;window.ONLSNAP=team.filter(x=>x.me!=me);window.ONLGO=1}
  function startHost(){const tryId=n=>{hostP=mk(PRE+'r-'+room.id);if(!hostP){fail='net';return}
    hostP.on('open',()=>{members[me]={me,role:pickRole(),pick:null,rest:false};myRole=members[me].role;t0=now()});
@@ -1603,7 +1605,7 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
     c.on('close',()=>{if(cm){if(window.NETGAME&&window.NETGAME.active)window.NETGAME.drop(cm);delete members[cm];delete conns[cm];const rs={t:'reststate',m:list()};for(const k in conns)send(conns[k].c,rs)}})})};tryId(0)}
  function startClient(){const c=cli();if(!c){fail='net';return}hc=c.connect(PRE+'r-'+room.id,{reliable:true});
   hc.on('open',()=>send(hc,{t:'hi',me}));
-  hc.on('data',m=>{if(!m)return;if(m.t=='welcome')myRole=m.role;else if(m.t=='full')fail='full';else if(m.t=='st')st={m:m.m,el:m.el,at:now()};else if(m.t=='reststate')st={...st,m:m.m||st.m,at:now()};else if(m.t=='go'){window.ONLTEAM=m.team||[];window.ONLSNAP=window.ONLTEAM.filter(x=>x.me!=me);window.ONLGO=1;started=1}else if(window.NETGAME&&window.NETGAME.active)window.NETGAME.client(m)});
+  hc.on('data',m=>{if(!m)return;if(m.t=='welcome')myRole=m.role;else if(m.t=='full')fail='full';else if(m.t=='st')st={m:m.m,el:m.el,at:now(),phase:m.phase||'rest'};else if(m.t=='reststate')st={...st,m:m.m||st.m,at:now()};else if(m.t=='go'){window.ONLTEAM=m.team||[];window.ONLSNAP=window.ONLTEAM.filter(x=>x.me!=me);window.ONLGO=1;started=1}else if(window.NETGAME&&window.NETGAME.active)window.NETGAME.client(m)});
   hc.on('close',()=>{if(window.NETGAME&&window.NETGAME.active){window.NETGAME.lost();return}if(room&&!started&&!window.ONLGO&&myRole){fail='lost';try{toast('Se perdió la conexión con la sala')}catch(e){}}});
   c.on('error',e=>{if(e.type=='peer-unavailable'&&!myRole)fail='gone'})}
  function maint(){if(room&&room.host&&!room.priv&&hostP){const i=roomInfo();if(dirIs)dirTab[i.id]={...i,at:now()};else{const c=cli();if(c){const rc=maint.rc;if(rc&&rc.open)send(rc,{t:'reg',room:i});else if(!rc||now()-rc._t>9000){try{rc&&rc.close()}catch(e){}const nr=c.connect(PRE+'dir');nr._t=now();nr.on('error',()=>{});nr.on('open',()=>send(nr,{t:'reg',room:roomInfo()}));nr.on('close',()=>{if(maint.rc===nr)maint.rc=null});maint.rc=nr}}}}
@@ -1615,7 +1617,7 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
    pc.on('open',()=>send(pc,{t:'info'}));pc.on('data',m=>{if(m&&m.t=='info'&&m.room)fin(m.room.n<MAXP_&&m.room.rem>3?{...m.room,host:false}:null)});setTimeout(()=>fin(null),4500);c.once&&c.once('error',()=>fin(null))},
   join(r){room={...r};myRole=null;fail='';members={};conns={};st={m:[],el:0,at:0};started=0;goDone=0;selectionActive=false;countdownStarted=false;restSnapshot=[];NET._lp=undefined;t0=now();NET.dirStart();if(r.host)startHost();else startClient();window.ONL=room;clearInterval(NET._b);NET._b=setInterval(bcast,500)},
   role:()=>myRole,failed:()=>fail,
-  ready:readyF,allPicked:allPickedF,beginSelection(){if(!room)return;selectionActive=true;if(room.host){t0=now();countdownStarted=false}else send(hc,{t:'phase',v:'selection'})},setRest(v){if(!room)return;const value=!!v;if(room.host){if(members[me])members[me].rest=value;const rs={t:'reststate',m:list()};for(const k in conns)send(conns[k].c,rs);st={...st,m:list()}}else send(hc,{t:'rest',v:value})},allRest(){const a=list();return !!(a.length&&a.every(x=>x.rest))},restPlayers(){return list()},tick(){if(!room)return 0;return room.host?t0:st.at-st.el*1000},elapsed(){if(!room)return 0;return Math.max(0,(now()-(room.host?t0:st.at-st.el*1000))/1000)},
+  ready:readyF,allPicked:allPickedF,beginSelection(){if(!room)return;if(room.host){selectionActive=true;t0=now();countdownStarted=false}clearInterval(NET._b);NET._b=setInterval(bcast,500)},phase(){return room&&room.host?(selectionActive?'selection':'rest'):(st.phase||'rest')},setRest(v){if(!room)return;const value=!!v;if(room.host){if(members[me])members[me].rest=value;const rs={t:'reststate',m:list()};for(const k in conns)send(conns[k].c,rs);st={...st,m:list()}}else send(hc,{t:'rest',v:value})},allRest(){const a=list();return !!(a.length&&a.every(x=>x.rest))},restPlayers(){return list()},tick(){if(!room)return 0;return room.host?t0:st.at-st.el*1000},elapsed(){if(!room)return 0;return Math.max(0,(now()-(room.host?t0:st.at-st.el*1000))/1000)},
   count:()=>list().length,min,me:()=>me,inRoom:()=>!!room,isHost:()=>!!(room&&room.host),isPublic:()=>!!(room&&!room.priv),
   go(){if(!room)return;if(room.host)doGo();else send(hc,{t:'go'})},
   pick(id){if(!room)return;if(room.host){if(members[me])members[me].pick=id}else if(NET._lp!==id){NET._lp=id;send(hc,{t:'me',pick:id})}},
@@ -1623,10 +1625,14 @@ const NET=(()=>{const PRE='adt1-',me=Math.random().toString(36).slice(2,8);
   host:()=>!!(room&&room.host),gbcast(m){for(const k in conns){const c=conns[k].c;if(c&&c.dataChannel&&c.dataChannel.bufferedAmount>120000)continue;send(c,m)}},gsend(m){send(hc,m)},toGame(){clearInterval(NET._b)},
   leave(){clearInterval(NET._b);selectionActive=false;countdownStarted=false;if(hc){send(hc,{t:'bye'});try{hc.close()}catch(e){}}hc=null;if(hostP){try{hostP.destroy()}catch(e){}}hostP=null;room=null;members={};conns={};myRole=null;fail=''}}})();
 window.NET=NET;
+function enterOnlineCharacterSelection(r,role){
+ const enterLocal=()=>{if(LB)return;lbOpen(role);LB.bots=[];const elapsed=NET.elapsed?NET.elapsed():0;LB.t0=performance.now()-Math.min(SELT*1000,Math.max(0,elapsed*1000));$('lbmap').textContent+=' · SALA '+String((window.ONL&&window.ONL.id)||r.id||'----');$('lbgo').style.display='none';toast('Online · eres '+(role=='s'?'Superviviente':'Asesino')+' (al azar)')};
+ if(NET.host&&NET.host()){NET.beginSelection();enterLocal();return}
+ const waitForHost=()=>{if(!NET.inRoom||!NET.inRoom())return;if(NET.phase&&NET.phase()==='selection'){enterLocal();return}setTimeout(waitForHost,120)};waitForHost();
+}
 function openLobby(r,role){
- const enterSelection=()=>{NET.beginSelection();NET.setRest(false);lbOpen(role);LB.bots=[];LB.t0=performance.now()-Math.min(26,Math.max(0,(Date.now()-NET.tick())/1000))*1000;$('lbmap').textContent+=' · SALA '+String((window.ONL&&window.ONL.id)||r.id||'----');toast('Online · eres '+(role=='s'?'Superviviente':'Asesino')+' (al azar)')};
- // El descanso espera a que la sala alcance el mínimo de jugadores.
- if(window.showRestScreen)window.showRestScreen('selection',enterSelection);else enterSelection();
+ // El host sincroniza el comienzo de selección para que todas las cuentas entren juntas.
+ if(window.showRestScreen)window.showRestScreen('selection',()=>enterOnlineCharacterSelection(r,role));else enterOnlineCharacterSelection(r,role);
 }
 function enter(r){window.ONL=r;window.ONLGO=0;window.ONLSNAP=null;NET.join(r);sig='';g('tsbtns').innerHTML='<div class="srvmsg">Conectando a la sala…</div>';
  const t0=Date.now(),iv=setInterval(()=>{const role=NET.role(),fl=NET.failed();
@@ -1650,7 +1656,7 @@ function srvWire(){const q=id=>g(id);
  if(q('sBack'))q('sBack').onclick=()=>{if(SV.dataset.v=='menu'){reveal(MD);setTimeout(()=>{SV.style.display='none'},750)}else srvView('menu')}}
 g('tOn').onclick=()=>{if(MD.dataset.busy)return;MD.dataset.busy=1;tSel();sig='';NET.dirStart();srvView('menu');setTimeout(()=>{reveal(SV);setTimeout(()=>{MD.style.display='none';delete MD.dataset.busy},750)},300)};
 window.onlineBack=()=>{NET.leave();window.ONL=null;window.ONLID=null;sig='';srvView(SV.dataset.v||'menu')};
-window.onlineStart=()=>{const onlineRoom=!!window.ONL||!!(window.ONLID&&NET.inRoom&&NET.inRoom());window.ONLR=onlineRoom?1:0;window.ONLG=onlineRoom?(window.ONLSNAP&&window.ONLSNAP.length?window.ONLSNAP:NET.peers().map(m=>({role:m.role,pick:m.pick,me:m.me}))).slice().sort((a,b)=>a.me<b.me?-1:1):null;window.ONLGO=0;window.ONLH=onlineRoom?NET.host():0;window.ONLID=onlineRoom?String((window.ONL&&window.ONL.id)||window.ONLID):null;if(!onlineRoom)return;window.ONL=null;NET.toGame();SV.style.display='none'};
+window.onlineStart=()=>{const onlineRoom=!!window.ONL||!!(window.ONLID&&NET.inRoom&&NET.inRoom());window.ONLR=onlineRoom?1:0;window.ONLG=onlineRoom?(window.ONLSNAP&&window.ONLSNAP.length?window.ONLSNAP:NET.peers().map(m=>({role:m.role,pick:m.pick,me:m.me}))).slice().sort((a,b)=>a.me<b.me?-1:1):null;window.ONLGO=0;window.ONLH=onlineRoom?NET.host():0;window.ONLID=onlineRoom?String((window.ONL&&window.ONL.id)||window.ONLID):null;if(!onlineRoom)return;try{NET.setRest(false)}catch(e){}window.ONL=null;NET.toGame();SV.style.display='none'};
 window.onlineWait=()=>!!window.ONL&&!NET.ready();
 setInterval(()=>{if(SV.style.display=='flex'&&SV.dataset.v=='pub'&&!window.ONL)srvView('pub')},1500);
 // Aplica la selección definitiva que comunica el host a todos los clientes.
@@ -1953,31 +1959,57 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
   </div>
 </div>
 <style id="server-rest-style">
-#restScreen{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;overflow:auto;padding:clamp(10px,2vw,24px);box-sizing:border-box;color:#fff;font-family:PixFont,system-ui,sans-serif;text-align:center;background:#0b0a3a;isolation:isolate}
+#restScreen{position:fixed;inset:0;z-index:2147483647;display:none;align-items:stretch;justify-content:stretch;overflow:hidden;padding:clamp(8px,1.5vw,18px);box-sizing:border-box;color:#fff;font-family:PixFont,system-ui,sans-serif;text-align:center;background:#0b0a3a;isolation:isolate}
 #restScreen::before{content:'';position:absolute;inset:-12%;z-index:-2;pointer-events:none;background:var(--tbg) center/cover;animation:tdrift 16s ease-in-out infinite alternate}
-#restScreen::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(4,4,22,.48)}
-.rest-shell{width:min(1180px,96vw);min-height:min(700px,92vh);max-height:94vh;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(12px,2vh,22px);padding:clamp(14px,2.2vw,28px);box-sizing:border-box;background:rgba(5,5,18,.78);box-shadow:0 18px 70px #000b;overflow:auto}
-.rest-header{display:grid;grid-template-columns:1fr auto;align-items:start;gap:20px}
-.rest-heading{justify-self:center}
-#restTitle{margin:0;font-size:clamp(22px,4vw,38px);letter-spacing:clamp(1px,.3vw,3px);text-shadow:0 3px #000}
-.rest-countdown{margin-top:10px;color:#e7e3f0;font-size:clamp(14px,2vw,19px)}
-#restTimer{display:block;margin-top:3px;color:#ffe36b;font-size:clamp(38px,6vw,58px);font-weight:bold;text-shadow:0 0 14px #ffdc5a44}
-.rest-roomcode{justify-self:end;min-width:150px;padding:12px 16px;background:#090916b8;box-shadow:inset 0 0 0 1px #ffffff2a}
-.rest-roomcode span{display:block;color:#aaa;font-size:11px;letter-spacing:2px}
-.rest-roomcode strong{display:block;margin-top:6px;color:#fff;font-size:clamp(23px,3vw,32px);letter-spacing:5px}
-.rest-body{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) minmax(170px,230px);align-items:center;gap:clamp(10px,2vw,24px);min-height:240px}
-.rest-left,.rest-right{display:flex;flex-direction:column;align-items:stretch;gap:12px}
-#restScreen button.tb{width:100%;min-height:62px;margin:0;padding:10px 12px;font-family:PixFont,system-ui,sans-serif;font-size:clamp(11px,1.25vw,15px);line-height:1.35;color:#fff}
+#restScreen::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(4,4,22,.30)}
+.rest-shell{position:relative;width:100%;height:100%;min-width:0;min-height:0;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.5vh,16px);padding:clamp(4px,1vh,12px);box-sizing:border-box;background:transparent;box-shadow:none;overflow:hidden}
+.rest-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:clamp(8px,2vw,24px);min-width:0}
+.rest-heading{justify-self:center;min-width:0}
+#restTitle{margin:0;font-size:clamp(19px,3.7vw,36px);line-height:1.15;letter-spacing:clamp(.5px,.25vw,3px);text-shadow:0 3px #000}
+.rest-countdown{margin-top:6px;color:#e7e3f0;font-size:clamp(12px,1.8vw,18px);line-height:1.15}
+#restTimer{display:block;margin-top:2px;color:#ffe36b;font-size:clamp(30px,5.5vw,54px);line-height:1.05;font-weight:bold;text-shadow:0 0 14px #ffdc5a44}
+.rest-roomcode{justify-self:end;align-self:start;min-width:clamp(100px,13vw,155px);padding:clamp(6px,1vh,12px) clamp(8px,1.2vw,16px);background:transparent;box-shadow:none}
+.rest-roomcode span{display:block;color:#ddd;font-size:clamp(9px,1vw,11px);letter-spacing:1.5px}
+.rest-roomcode strong{display:block;margin-top:3px;color:#fff;font-size:clamp(19px,2.7vw,30px);letter-spacing:clamp(2px,.4vw,5px)}
+.rest-body{display:grid;grid-template-columns:minmax(120px,19vw) minmax(0,1fr) minmax(135px,20vw);align-items:center;gap:clamp(8px,1.6vw,20px);min-width:0;min-height:0;overflow:hidden}
+.rest-left,.rest-right{display:flex;min-width:0;flex-direction:column;align-items:stretch;justify-content:center;gap:clamp(7px,1.3vh,12px)}
+#restScreen button.tb{display:block;width:100%;min-width:0;min-height:clamp(42px,7.5vh,64px);max-height:72px;margin:0;padding:7px 8px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;font-family:PixFont,system-ui,sans-serif;font-size:clamp(9px,1.15vw,14px);line-height:1.2;color:#fff}
 #restScreen button.tb:disabled{opacity:.42;filter:grayscale(1)}
-.rest-center{min-height:260px;display:flex;align-items:center;justify-content:center;position:relative}
-.rest-spectate{width:min(100%,520px);padding:20px 12px;background:#05050b88;box-shadow:inset 0 0 0 1px #ffffff25}
-#restSpectateTitle{font-size:clamp(20px,3vw,30px);color:#ffe36b}
-#restSpectateTarget{margin-top:12px;color:#ddd;font-size:clamp(13px,1.8vw,17px)}
-.rest-spectate-controls{display:flex;flex-direction:column;gap:10px}
-.rest-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c2bdce;font-size:13px}
-.rest-footer p{margin:0}
-.rest-version{color:#9690a5;font-size:11px}
-@media(max-width:700px){.rest-shell{min-height:94vh;max-height:none}.rest-header{grid-template-columns:1fr;gap:10px}.rest-heading{grid-row:1}.rest-roomcode{justify-self:center;grid-row:2}.rest-body{grid-template-columns:1fr 1fr;grid-template-areas:'center center' 'left right';gap:12px}.rest-center{grid-area:center;min-height:160px}.rest-left{grid-area:left}.rest-right{grid-area:right}.rest-footer{flex-direction:column;gap:6px}.rest-spectate-controls{gap:7px}}
+.rest-center{width:100%;height:100%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:transparent}
+.rest-spectate{width:100%;height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;background:transparent;box-shadow:none;overflow:hidden}
+#restSpectateTitle{font-size:clamp(18px,2.8vw,28px);color:#ffe36b;text-shadow:0 2px #000}
+#restSpectateTarget{margin-top:10px;color:#fff;font-size:clamp(12px,1.6vw,16px);text-shadow:0 2px #000}
+.rest-spectate-controls{display:flex;flex-direction:column;gap:clamp(6px,1vh,10px)}
+.rest-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;color:#eee;font-size:clamp(9px,1vw,12px);line-height:1.2}
+.rest-footer p{margin:0;min-width:0;overflow-wrap:anywhere}
+.rest-version{color:#d0cadb;font-size:clamp(8px,.9vw,11px);white-space:nowrap}
+@media(max-width:650px){
+ #restScreen{padding:6px}
+ .rest-shell{gap:5px;padding:2px}
+ .rest-header{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px}
+ #restTitle{font-size:clamp(15px,4.2vw,24px);letter-spacing:0}
+ .rest-countdown{font-size:clamp(10px,2.7vw,13px)}
+ #restTimer{font-size:clamp(25px,7vw,38px)}
+ .rest-roomcode{min-width:76px;padding:3px}
+ .rest-roomcode span{font-size:8px;letter-spacing:.7px}
+ .rest-roomcode strong{font-size:clamp(16px,4.4vw,23px);letter-spacing:2px}
+ .rest-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'center center' 'left right';gap:6px;}
+ .rest-center{grid-area:center;min-height:0}
+ .rest-left{grid-area:left}.rest-right{grid-area:right}
+ #restScreen button.tb{min-height:clamp(38px,7vh,52px);max-height:56px;font-size:clamp(8px,2.1vw,11px);padding:5px 4px}
+ .rest-left,.rest-right{gap:5px}
+ .rest-footer{gap:4px}
+}
+@media(max-height:420px){
+ #restScreen{padding:4px}
+ .rest-shell{gap:3px;padding:0}
+ #restTitle{font-size:clamp(14px,3.4vw,22px)}
+ .rest-countdown{margin-top:2px;font-size:10px}
+ #restTimer{font-size:clamp(23px,6vh,34px)}
+ .rest-body{gap:5px}
+ #restScreen button.tb{min-height:34px;max-height:42px;font-size:9px;padding:3px}
+ .rest-footer{font-size:8px}
+}
 </style>
 <script id="server-rest-script">
 (()=>{
@@ -1989,7 +2021,7 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
  $('serverVersion').textContent=SERVER_VERSION;
  function roomCode(){const r=window.ONL;return r&&r.id?String(r.id):(window.ONLID?String(window.ONLID):'----')}
  function resetAFK(){afkEnabled=false;button.classList.remove('active');button.textContent='MODO AFK: DESACTIVADO';message.textContent='Puedes activar el modo AFK si no deseas jugar.';$('restSpectateControls').hidden=true;$('restSpectatePanel').hidden=true}
- function hideRestScreen(){clearInterval(restTimerInterval);restTimerInterval=null;screen.style.display='none';try{if(window.NET&&NET.inRoom&&NET.inRoom())NET.setRest(false)}catch(e){}}
+ function hideRestScreen(){clearInterval(restTimerInterval);restTimerInterval=null;screen.style.display='none'}
  function canStartCountdown(){
    if(!window.NET||!NET.inRoom||!NET.inRoom())return true;
    const enough=NET.ready?NET.ready():false,allRest=NET.allRest?NET.allRest():false;
@@ -2029,9 +2061,10 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
  function returnToLobby(){
    hideRestScreen();afterRestCallback=null;pendingStart=null;resetAFK();
    try{if(typeof lbClose==='function'&&typeof LB!=='undefined'&&LB)lbClose(1)}catch(e){}
-   try{if(window.NET)window.NET.leave()}catch(e){}
-   window.ONL=null;window.ONLID=null;window.ONLGO=0;window.ONLSNAP=null;
-   const mainMenu=$('menu');if(mainMenu)mainMenu.style.display='none';
+   try{if(window.NET&&NET.inRoom&&NET.inRoom())NET.leave()}catch(e){}
+   window.ONL=null;window.ONLID=null;window.ONLGO=0;window.ONLSNAP=null;window.ONLTEAM=null;
+   const characterLobby=$('lobby');if(characterLobby)characterLobby.style.display='none';
+   const offlineMenu=$('menu');if(offlineMenu)offlineMenu.style.display='none';
    const serverScreen=$('tsrv');if(serverScreen){serverScreen.style.display='flex';if(typeof srvView==='function')srvView('menu')}
  }
  function toggleAFK(){
@@ -2044,7 +2077,11 @@ else { const s = el('script', { src: 'https://cdn.jsdelivr.net/npm/@supabase/sup
    message.textContent=afkEnabled?'Modo AFK activado. La vista de espectador estará disponible cuando comience la partida.':'Puedes activar el modo AFK si no deseas jugar.';
  }
  function startServerMatch(){hideRestScreen();window.dispatchEvent(new CustomEvent('server:match-start-requested',{detail:{afk:afkEnabled}}))}
- function onServerMatchFinished(callback){showRestScreen('after',callback)}
+ function onServerMatchFinished(callback){
+   if(!window.NET||!NET.inRoom||!NET.inRoom()){if(typeof callback==='function')callback();else{try{showRoles();$('menu').style.display='flex'}catch(e){}}return}
+   const roomRef={id:window.ONLID||roomCode()},role=NET.role?NET.role():null;
+   showRestScreen('after',()=>{if(typeof callback==='function'){callback();return}if(role)enterOnlineCharacterSelection(roomRef,role)});
+ }
  button.addEventListener('click',toggleAFK);
  $('restLobbyButton').addEventListener('click',returnToLobby);
  window.addEventListener('server:match-start-requested',()=>{const match=pendingStart;pendingStart=null;if(match&&typeof window.startMatchNow==='function')window.startMatchNow(match.role,match.cid)});
